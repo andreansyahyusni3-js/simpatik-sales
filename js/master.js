@@ -318,8 +318,15 @@ const MasterHelper = {
     if (!payload.kode_alasan || !payload.label_alasan) {
       throw new Error("Kode Alasan dan Label Alasan wajib diisi.");
     }
-    if (id) return await db.no_order_reasons.update(Number(id), payload);
+    if (id) {
+      await db.no_order_reasons.update(Number(id), payload);
+      return Number(id);
+    }
     return await db.no_order_reasons.add(payload);
+  },
+
+  async deleteNoOrderReason(id) {
+    return await db.no_order_reasons.delete(Number(id));
   },
 
   async getExpenseCategories() {
@@ -335,8 +342,15 @@ const MasterHelper = {
     if (!payload.kode_biaya || !payload.nama_biaya) {
       throw new Error("Kode Biaya dan Nama Biaya wajib diisi.");
     }
-    if (id) return await db.expense_categories.update(Number(id), payload);
+    if (id) {
+      await db.expense_categories.update(Number(id), payload);
+      return Number(id);
+    }
     return await db.expense_categories.add(payload);
+  },
+
+  async deleteExpenseCategory(id) {
+    return await db.expense_categories.delete(Number(id));
   }
 };
 
