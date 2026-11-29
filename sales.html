@@ -135,10 +135,11 @@
         </button>
       </div>
 
-      <!-- SUB-TAB 1: TRANSAKSI & KUNJUNGAN -->
+      <!-- SUB-TAB 1: TRANSAKSI & KUNJUNGAN (DENGAN KERANJANG, EDIT HARGA & DISKON) -->
       <div id="stab-kunjungan" class="stab-panel grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold">Input Penjualan Toko (EC)</h3>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold">Input Penjualan Toko (Keranjang Nota EC)</h3>
+
           <form id="formSale" class="space-y-3">
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -150,16 +151,64 @@
               <select id="sale_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
               <p id="sale_outlet_info" class="text-xs text-blue-700 mt-1"></p>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Produk *</label>
-              <select id="sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+
+            <!-- Blok Input Item ke Keranjang -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-bold text-slate-700">Tambah Produk ke Keranjang</div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Produk</label>
+                <select id="sale_product_id" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah (Bungkus)</label>
+                  <input id="sale_bungkus" type="number" min="1" placeholder="Contoh: 800" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Harga / Bungkus (Rp)</label>
+                  <input id="sale_harga_bks" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Diskon / Bungkus (Rp)</label>
+                  <input id="sale_diskon_bks" type="number" min="0" value="0" placeholder="Contoh: 100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs space-y-0.5">
+                  <div id="sale_konversi_ket" class="font-semibold text-blue-700">Konversi: 0 Bungkus</div>
+                  <div id="sale_item_preview" class="text-slate-600">Subtotal Item: Rp 0</div>
+                </div>
+                <button id="btnAddToCart" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                  + Tambah ke Keranjang
+                </button>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Penjualan (Bungkus) *</label>
-              <input id="sale_bungkus" type="number" min="1" required placeholder="Contoh: 800" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
-              <p id="sale_konversi_ket" class="text-xs font-semibold text-blue-700 mt-1">Konversi: 0 Bungkus</p>
-              <p id="sale_preview" class="text-xs font-semibold text-emerald-700 mt-0.5">Total Harga: Rp 0</p>
+
+            <!-- Daftar Keranjang Aktif -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span>Keranjang Nota Aktif</span>
+                <span id="cartCountBadge" class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">0 item</span>
+              </div>
+              <div id="cartItemsList" class="divide-y divide-slate-100 text-xs">
+                <div class="p-3 text-center text-slate-400">Belum ada produk di keranjang.</div>
+              </div>
+              <div class="bg-slate-50 px-3 py-2.5 border-t border-slate-200 text-xs space-y-1">
+                <div class="flex justify-between text-slate-600">
+                  <span>Total Kotor</span>
+                  <span id="cartTotalKotor">Rp 0</span>
+                </div>
+                <div class="flex justify-between text-amber-700 font-medium">
+                  <span>Total Potongan Diskon</span>
+                  <span id="cartTotalDiskon">-Rp 0</span>
+                </div>
+                <div class="flex justify-between text-sm font-bold text-emerald-700 pt-1 border-t border-slate-200">
+                  <span>Total Tagihan Nota</span>
+                  <span id="cartTotalBayar">Rp 0</span>
+                </div>
+              </div>
             </div>
+
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
               <select id="sale_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
@@ -169,7 +218,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Catatan</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Nota</label>
               <input id="sale_catatan" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
@@ -437,6 +486,7 @@
     let cachedProducts = [];
     let cachedOutlets = [];
     let cachedDjos = [];
+    let saleCart = [];
 
     const fmtRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
@@ -530,25 +580,90 @@
       document.getElementById("load_konversi_ket").textContent = "Konversi: " + formatBungkusKonversi(bks, prod);
     }
 
-    function updateSalePreview() {
+    function syncSalePriceDefault() {
       const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("sale_outlet_id").value));
       const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("sale_product_id").value));
-      const qtyBks = Math.max(0, Number(document.getElementById("sale_bungkus").value || 0));
-
-      document.getElementById("sale_konversi_ket").textContent = "Konversi: " + formatBungkusKonversi(qtyBks, prod);
-
       if (!outlet || !prod) {
-        document.getElementById("sale_outlet_info").textContent = "Pilih toko pada DJO aktif atau klik + Tambah Toko Baru (GPS).";
-        document.getElementById("sale_preview").textContent = "Total Harga: Rp 0";
+        document.getElementById("sale_harga_bks").value = 0;
+        return;
+      }
+      document.getElementById("sale_harga_bks").value = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
+    }
+
+    function renderCartSummary() {
+      const listEl = document.getElementById("cartItemsList");
+      const badgeEl = document.getElementById("cartCountBadge");
+      badgeEl.textContent = `${saleCart.length} item`;
+
+      if (!saleCart.length) {
+        listEl.innerHTML = `<div class="p-3 text-center text-slate-400">Belum ada produk di keranjang.</div>`;
+        document.getElementById("cartTotalKotor").textContent = fmtRp(0);
+        document.getElementById("cartTotalDiskon").textContent = "-" + fmtRp(0);
+        document.getElementById("cartTotalBayar").textContent = fmtRp(0);
         return;
       }
 
-      document.getElementById("sale_outlet_info").textContent =
-        `DJO: ${outlet.kode_djo || "-"} | Tier: ${outlet.tier_harga.toUpperCase()} | Kredit: ${outlet.izinkan_kredit ? "Ya" : "Tidak"} | Piutang aktif: ${fmtRp(outlet.sisa_piutang_aktif)}`;
+      let totalKotor = 0;
+      let totalDiskon = 0;
+      let totalBayar = 0;
 
-      const harga = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
-      document.getElementById("sale_preview").textContent =
-        `Total Harga: ${qtyBks} bungkus × ${fmtRp(harga)} = ${fmtRp(qtyBks * harga)}`;
+      listEl.innerHTML = saleCart.map((item, idx) => {
+        const kotor = item.qty_bungkus * item.harga_per_bungkus;
+        const diskon = item.qty_bungkus * item.diskon_per_bungkus;
+        const bersih = Math.max(0, kotor - diskon);
+        totalKotor += kotor;
+        totalDiskon += diskon;
+        totalBayar += bersih;
+
+        return `
+          <div class="p-3 flex items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="font-bold text-slate-800">${item.nama_produk}</div>
+              <div class="text-blue-700 font-medium">${formatBungkusKonversi(item.qty_bungkus, item.product)}</div>
+              <div class="text-slate-600">
+                Harga: ${fmtRp(item.harga_per_bungkus)}/bks
+                ${item.diskon_per_bungkus > 0 ? ` • Diskon: <span class="text-amber-700 font-semibold">-${fmtRp(item.diskon_per_bungkus)}/bks</span>` : ""}
+              </div>
+              <div class="font-semibold text-emerald-700">Subtotal: ${fmtRp(bersih)}</div>
+            </div>
+            <button type="button" onclick="removeCartItem(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-semibold cursor-pointer shrink-0">
+              Hapus
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("cartTotalKotor").textContent = fmtRp(totalKotor);
+      document.getElementById("cartTotalDiskon").textContent = "-" + fmtRp(totalDiskon);
+      document.getElementById("cartTotalBayar").textContent = fmtRp(totalBayar);
+    }
+
+    window.removeCartItem = (idx) => {
+      saleCart.splice(idx, 1);
+      renderCartSummary();
+    };
+
+    function updateSaleItemPreview() {
+      const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("sale_outlet_id").value));
+      const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("sale_product_id").value));
+      const qtyBks = Math.max(0, Number(document.getElementById("sale_bungkus").value || 0));
+      const hargaBks = Math.max(0, Number(document.getElementById("sale_harga_bks").value || 0));
+      const diskonBks = Math.max(0, Number(document.getElementById("sale_diskon_bks").value || 0));
+
+      document.getElementById("sale_konversi_ket").textContent = "Konversi: " + formatBungkusKonversi(qtyBks, prod);
+
+      if (!outlet) {
+        document.getElementById("sale_outlet_info").textContent = "Pilih toko pada DJO aktif atau klik + Tambah Toko Baru (GPS).";
+      } else {
+        document.getElementById("sale_outlet_info").textContent =
+          `DJO: ${outlet.kode_djo || "-"} | Tier: ${outlet.tier_harga.toUpperCase()} | Kredit: ${outlet.izinkan_kredit ? "Ya" : "Tidak"} | Piutang aktif: ${fmtRp(outlet.sisa_piutang_aktif)}`;
+      }
+
+      const kotor = qtyBks * hargaBks;
+      const diskon = qtyBks * diskonBks;
+      const bersih = Math.max(0, kotor - diskon);
+      document.getElementById("sale_item_preview").textContent =
+        `Subtotal Item: ${fmtRp(bersih)} (Kotor ${fmtRp(kotor)} - Diskon ${fmtRp(diskon)})`;
     }
 
     function updateReturPreview() {
@@ -649,8 +764,10 @@
       document.getElementById("debt_outlet_saldo").textContent =
         `Sisa piutang aktif toko: ${fmtRp(debtOutlet?.sisa_piutang_aktif || 0)}`;
 
+      syncSalePriceDefault();
       updateLoadingPreview();
-      updateSalePreview();
+      updateSaleItemPreview();
+      renderCartSummary();
       updateReturPreview();
 
       document.getElementById("tbodyStock").innerHTML = rep.stockSummary.map((s) => `
@@ -671,9 +788,9 @@
             <div class="text-xs text-amber-600">Pindah jadwal: ${rep.kpi.pindahJadwalCount}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500">Total Omzet</div>
+            <div class="text-xs text-slate-500">Total Omzet Bersih</div>
             <div class="text-lg font-bold text-blue-700">${fmtRp(k.totalOmzet)}</div>
-            <div class="text-xs text-slate-500">Kredit baru: ${fmtRp(k.omzetKredit)}</div>
+            <div class="text-xs text-slate-500">Diskon nota: ${fmtRp(k.totalDiskonTransaksi)} | Kredit: ${fmtRp(k.omzetKredit)}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <div class="text-xs text-slate-500">Wajib Setor Tunai (Penjualan)</div>
@@ -697,9 +814,50 @@
       document.getElementById(id).addEventListener("change", updateLoadingPreview);
     });
 
-    ["sale_outlet_id", "sale_product_id", "sale_bungkus"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateSalePreview);
-      document.getElementById(id).addEventListener("change", updateSalePreview);
+    ["sale_outlet_id", "sale_product_id"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        syncSalePriceDefault();
+        updateSaleItemPreview();
+      });
+    });
+
+    ["sale_bungkus", "sale_harga_bks", "sale_diskon_bks"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateSaleItemPreview);
+      document.getElementById(id).addEventListener("change", updateSaleItemPreview);
+    });
+
+    document.getElementById("btnAddToCart").addEventListener("click", () => {
+      try {
+        const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("sale_product_id").value));
+        if (!prod) throw new Error("Pilih produk terlebih dahulu.");
+
+        const qtyBungkus = Math.round(Number(document.getElementById("sale_bungkus").value || 0));
+        if (qtyBungkus <= 0) throw new Error("Jumlah bungkus harus lebih dari 0.");
+
+        const hargaBks = Number(document.getElementById("sale_harga_bks").value);
+        if (Number.isNaN(hargaBks) || hargaBks < 0) throw new Error("Harga per bungkus tidak boleh negatif.");
+
+        const diskonBks = Math.max(0, Number(document.getElementById("sale_diskon_bks").value || 0));
+        if (diskonBks > hargaBks) throw new Error("Diskon per bungkus tidak boleh melebihi harga per bungkus.");
+
+        saleCart.push({
+          product_id: prod.id,
+          nama_produk: prod.nama_produk,
+          product: prod,
+          qty_bungkus: qtyBungkus,
+          harga_per_bungkus: hargaBks,
+          diskon_per_bungkus: diskonBks,
+          qtyObj: { bungkus: qtyBungkus }
+        });
+
+        document.getElementById("sale_bungkus").value = "";
+        document.getElementById("sale_diskon_bks").value = "0";
+        updateSaleItemPreview();
+        renderCartSummary();
+        showNotif(`${prod.nama_produk} (${qtyBungkus} bungkus) masuk ke keranjang.`);
+      } catch (err) {
+        showNotif(err.message, "error");
+      }
     });
 
     ["ret_outlet_id", "ret_prod_id", "ret_karton", "ret_bal", "ret_slop", "ret_bungkus",
@@ -821,7 +979,11 @@
     document.getElementById("formSale").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        await SalesApp.recordSale({
+        if (!saleCart.length) {
+          throw new Error("Tambahkan minimal satu produk ke keranjang sebelum menyimpan nota.");
+        }
+
+        const res = await SalesApp.recordSale({
           shift_id: activeShift.id,
           outlet_id: document.getElementById("sale_outlet_id").value,
           sales_id: currentSession.user_id,
@@ -830,16 +992,15 @@
           tanggal: activeShift.tanggal,
           metode_bayar: document.getElementById("sale_metode").value,
           catatan: document.getElementById("sale_catatan").value,
-          items: [{
-            product_id: document.getElementById("sale_product_id").value,
-            qtyObj: {
-              bungkus: document.getElementById("sale_bungkus").value
-            }
-          }]
+          items: saleCart
         });
-        document.getElementById("sale_bungkus").value = "";
+
+        saleCart = [];
         document.getElementById("sale_catatan").value = "";
-        showNotif("Transaksi penjualan tersimpan & stok mobil terpotong.");
+        renderCartSummary();
+        showNotif(
+          `Nota ${res.no_nota} tersimpan (${fmtRp(res.total_tagihan)}). Stok mobil terpotong.`
+        );
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -971,6 +1132,7 @@
       e.preventDefault();
       try {
         await SalesApp.closeShift(activeShift.id, document.getElementById("close_km_akhir").value);
+        saleCart = [];
         showNotif("Shift DJO selesai dan ditutup.");
         activeShift = null;
         document.getElementById("activeWorkspace").classList.add("hidden");
