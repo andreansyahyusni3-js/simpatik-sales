@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/dexie@3/dist/dexie.js"></script>
   <script src="js/db.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/master.js"></script>
   <script src="js/sales-app.js"></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 pb-12">
@@ -26,12 +27,16 @@
   <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
     <div id="notifBox" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- PANEL 1: BUKA SHIFT AWAL (PILIH ASISTEN, MOBIL, DJO) -->
+    <!-- PANEL 1: BUKA SHIFT AWAL (DROPDOWN DJO, ASISTEN & MOBIL) -->
     <section id="openShiftSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-      <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Buka Shift DJO)</h2>
-      <p class="text-xs text-slate-500 mb-4">Pilih nama asisten, mobil yang tersedia, dan DJO yang akan dijalankan hari ini.</p>
+      <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Pilih DJO)</h2>
+      <p class="text-xs text-slate-500 mb-4">Pilih DJO dari dropdown, nama asisten, serta mobil yang tersedia untuk memuat data toko DJO tersebut.</p>
 
       <form id="formOpenShift" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Pilih DJO *</label>
+          <select id="shift_kode_djo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+        </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nama Asisten Pendamping *</label>
           <input id="asisten_nama" list="listAsisten" required placeholder="Ketik atau pilih nama asisten" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
@@ -39,12 +44,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Mobil Tersedia *</label>
-          <select id="shift_vehicle_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Pilih DJO Hari Ini *</label>
-          <input id="shift_kode_djo" list="listDjo" required placeholder="Pilih atau ketik kode DJO" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <datalist id="listDjo"></datalist>
+          <select id="shift_vehicle_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
@@ -64,7 +64,6 @@
 
     <!-- PANEL 2: WORKSPACE AKTIF SALES -->
     <section id="activeWorkspace" class="hidden space-y-5">
-      <!-- Info Shift Aktif & Opsi Pindah Jadwal -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
@@ -74,27 +73,34 @@
           <p class="text-xs text-slate-500 mt-1" id="lblShiftSub">-</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openQuickAddOutlet()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            + Tambah Toko (GPS)
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium cursor-pointer">
+            <input id="chkSemuaToko" type="checkbox" class="rounded border-slate-300" />
+            Tampilkan Semua Toko (Luar DJO)
+          </label>
           <button id="btnTogglePindahJadwal" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">
             Pindah Jadwal DJO / Toko
           </button>
         </div>
       </div>
 
-      <!-- Modal / Panel Pindah Jadwal -->
+      <!-- Panel Pindah Jadwal -->
       <div id="panelPindahJadwal" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <form id="formPindahDjo" class="bg-white p-4 rounded-xl border border-amber-200 space-y-2.5">
             <h3 class="text-sm font-bold text-slate-800">1. Pindah DJO Aktif Hari Ini</h3>
-            <input id="pindah_djo_tujuan" required placeholder="Kode DJO Tujuan (misal: DJO-02)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <select id="pindah_djo_tujuan" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
             <input id="pindah_djo_alasan" required placeholder="Alasan pindah DJO" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             <button type="submit" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">Simpan Pindah DJO</button>
           </form>
 
           <form id="formPindahToko" class="bg-white p-4 rounded-xl border border-amber-200 space-y-2.5">
             <h3 class="text-sm font-bold text-slate-800">2. Pindah Jadwal Kunjungan Toko</h3>
-            <select id="pindah_toko_id" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></select>
+            <select id="pindah_toko_id" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
             <div class="grid grid-cols-2 gap-2">
-              <input id="pindah_toko_djo" required placeholder="DJO Tujuan" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              <select id="pindah_toko_djo" required class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
               <input id="pindah_toko_tgl" type="date" required class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
             </div>
             <input id="pindah_toko_alasan" required placeholder="Alasan pindah jadwal toko" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
@@ -107,6 +113,9 @@
       <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
         <button data-stab="kunjungan" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white cursor-pointer">
           Transaksi & Kunjungan
+        </button>
+        <button data-stab="tambah-toko" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+          + Tambah Toko (GPS)
         </button>
         <button data-stab="retur" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
           Retur Tukar Barang
@@ -124,18 +133,22 @@
 
       <!-- SUB-TAB 1: TRANSAKSI & KUNJUNGAN -->
       <div id="stab-kunjungan" class="stab-panel grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Form Penjualan -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <h3 class="text-base font-bold">Input Penjualan Toko (EC)</h3>
           <form id="formSale" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Toko *</label>
-              <select id="sale_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-medium text-slate-600">Pilih Toko *</label>
+                <button type="button" onclick="openQuickAddOutlet()" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+                  + Tambah Toko Baru (GPS)
+                </button>
+              </div>
+              <select id="sale_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
               <p id="sale_outlet_info" class="text-xs text-blue-700 mt-1"></p>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Produk *</label>
-              <select id="sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah (Karton | Bal | Slop | Bungkus)</label>
@@ -149,7 +162,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="sale_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <select id="sale_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="cash">Cash (Tunai)</option>
                 <option value="transfer">Transfer</option>
                 <option value="kredit">Kredit (Piutang Penuh)</option>
@@ -165,17 +178,21 @@
           </form>
         </div>
 
-        <!-- Form Kunjungan Tidak Beli -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <h3 class="text-base font-bold">Catat Kunjungan Tanpa Order (Non-Beli)</h3>
           <form id="formNoOrder" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Toko *</label>
-              <select id="noorder_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-medium text-slate-600">Pilih Toko *</label>
+                <button type="button" onclick="openQuickAddOutlet()" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+                  + Tambah Toko Baru (GPS)
+                </button>
+              </div>
+              <select id="noorder_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Alasan Tidak Order *</label>
-              <select id="noorder_reason_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="noorder_reason_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Tambahan</label>
@@ -188,6 +205,56 @@
         </div>
       </div>
 
+      <!-- SUB-TAB TAMBAH TOKO LANGSUNG DI LAPANGAN (GPS OTOMATIS) -->
+      <div id="stab-tambah-toko" class="stab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold">Tambah Toko Baru di Lapangan (Titik GPS Otomatis)</h3>
+            <p class="text-xs text-slate-500">Toko otomatis masuk ke DJO aktif saat ini dengan kode toko otomatis dan koordinat GPS perangkat.</p>
+          </div>
+          <button id="btnAmbilGps" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            Ambil Lokasi GPS Sekarang
+          </button>
+        </div>
+
+        <form id="formFieldOutlet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
+            <input id="field_nama_toko" required placeholder="Nama toko baru" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Pemilik</label>
+            <input id="field_nama_pemilik" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
+            <select id="field_tier_harga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="ritel">ritel</option>
+              <option value="grosir">grosir</option>
+              <option value="star_outlet">star_outlet</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS *</label>
+            <input id="field_lat" type="number" step="any" required readonly placeholder="Tekan Ambil Lokasi GPS" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS *</label>
+            <input id="field_lng" type="number" step="any" required readonly placeholder="Tekan Ambil Lokasi GPS" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Alamat / Patokan</label>
+            <input id="field_alamat" placeholder="Alamat atau patokan toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <p id="gpsStatusText" class="text-xs text-slate-500 mb-2">Status GPS: Belum diambil.</p>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+              Simpan Toko ke DJO Aktif
+            </button>
+          </div>
+        </form>
+      </div>
+
       <!-- SUB-TAB 2: RETUR TUKAR BARANG -->
       <div id="stab-retur" class="stab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h3 class="text-base font-bold mb-1">Retur Tukar Barang & Selisih Harga</h3>
@@ -196,11 +263,11 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Toko yang Retur *</label>
-              <select id="ret_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="ret_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Produk yang Diretur Toko *</label>
-              <select id="ret_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="ret_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Qty Retur (Karton | Bal | Slop | Bungkus)</label>
@@ -213,7 +280,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Kondisi Barang Retur</label>
-              <select id="ret_kondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <select id="ret_kondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="bagus">Bagus (Langsung masuk stok jual mobil)</option>
                 <option value="rusak">Rusak / Tidak layak jual</option>
               </select>
@@ -223,7 +290,7 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Produk Pengganti dari Mobil *</label>
-              <select id="ganti_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="ganti_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Qty Pengganti (Karton | Bal | Slop | Bungkus)</label>
@@ -236,7 +303,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Penyelesaian Selisih</label>
-              <select id="ret_metode_selisih" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <select id="ret_metode_selisih" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="cash">Cash (Tunai)</option>
                 <option value="transfer">Transfer</option>
               </select>
@@ -258,7 +325,7 @@
           <form id="formDebtPay" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Toko *</label>
-              <select id="debt_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="debt_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
               <p id="debt_outlet_saldo" class="text-xs text-amber-700 mt-1"></p>
             </div>
             <div>
@@ -267,7 +334,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="debt_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <select id="debt_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="cash">Cash (Tunai)</option>
                 <option value="transfer">Transfer</option>
               </select>
@@ -284,7 +351,7 @@
           <form id="formExpense" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
-              <select id="exp_cat_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="exp_cat_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp) *</label>
@@ -292,7 +359,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Sumber Dana</label>
-              <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="cash">Potong Kas Tunai (Cash)</option>
                 <option value="transfer">Transfer / Non-Tunai</option>
               </select>
@@ -305,14 +372,14 @@
         </div>
       </div>
 
-      <!-- SUB-TAB 4: STOK MOBIL (LOADING AWAL & SISA STOK) -->
+      <!-- SUB-TAB 4: STOK MOBIL -->
       <div id="stab-stok" class="stab-panel hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="text-base font-bold mb-3">Input Loading Stok Awal Kendaraan</h3>
           <form id="formLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <div class="lg:col-span-2">
               <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
-              <select id="load_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="load_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Karton</label>
@@ -380,6 +447,7 @@
     let activeShift = null;
     let cachedProducts = [];
     let cachedOutlets = [];
+    let cachedDjos = [];
 
     const fmtRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
@@ -392,22 +460,47 @@
         : "bg-emerald-50 text-emerald-700 border border-emerald-200";
     }
 
-    document.querySelectorAll(".stab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".stab-btn").forEach((b) => {
-          b.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer";
-        });
-        btn.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white cursor-pointer";
+    window.addEventListener("error", (event) => {
+      showNotif("Error JS: " + event.message, "error");
+    });
 
-        document.querySelectorAll(".stab-panel").forEach((p) => p.classList.add("hidden"));
-        document.getElementById("stab-" + btn.dataset.stab).classList.remove("hidden");
+    window.addEventListener("unhandledrejection", (event) => {
+      showNotif("Error Async: " + (event.reason?.message || event.reason), "error");
+    });
+
+    function activateSalesTab(tabName) {
+      document.querySelectorAll(".stab-btn").forEach((b) => {
+        b.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer";
+        if (b.dataset.stab === tabName) {
+          b.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white cursor-pointer";
+        }
       });
+
+      document.querySelectorAll(".stab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById("stab-" + tabName).classList.remove("hidden");
+    }
+
+    window.openQuickAddOutlet = () => {
+      activateSalesTab("tambah-toko");
+      document.getElementById("stab-tambah-toko").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!document.getElementById("field_lat").value || !document.getElementById("field_lng").value) {
+        document.getElementById("btnAmbilGps").click();
+      }
+    };
+
+    document.querySelectorAll(".stab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => activateSalesTab(btn.dataset.stab));
     });
 
     async function loadSetupOptions() {
+      const djos = await MasterHelper.getDjos();
       const vehicles = await db.vehicles.where("status_aktif").equals("aktif").toArray();
       const users = await db.users.where("status_aktif").equals("aktif").toArray();
-      const outlets = await db.outlets.toArray();
+
+      const activeDjos = djos.filter((d) => d.status_aktif === "aktif");
+      document.getElementById("shift_kode_djo").innerHTML = activeDjos.length
+        ? activeDjos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("")
+        : `<option value="">-- Belum ada DJO aktif di Admin --</option>`;
 
       document.getElementById("listAsisten").innerHTML = users
         .map((u) => `<option value="${u.nama}"></option>`)
@@ -427,21 +520,20 @@
         document.getElementById("shift_km_awal").value = opt?.dataset?.km || 0;
       });
 
-      const djoSet = new Set(outlets.map((o) => o.kode_djo).filter(Boolean));
-      document.getElementById("listDjo").innerHTML = [...djoSet]
-        .map((d) => `<option value="${d}"></option>`)
-        .join("");
-
       document.getElementById("shift_tanggal").value = new Date().toISOString().slice(0, 10);
     }
 
     function updateSalePreview() {
       const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("sale_outlet_id").value));
       const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("sale_product_id").value));
-      if (!outlet || !prod) return;
+      if (!outlet || !prod) {
+        document.getElementById("sale_outlet_info").textContent = "Pilih toko pada DJO aktif atau klik + Tambah Toko Baru (GPS).";
+        document.getElementById("sale_preview").textContent = "Total: 0 bungkus — Rp 0";
+        return;
+      }
 
       document.getElementById("sale_outlet_info").textContent =
-        `Tier: ${outlet.tier_harga.toUpperCase()} | Kredit: ${outlet.izinkan_kredit ? "Ya" : "Tidak"} | Piutang aktif: ${fmtRp(outlet.sisa_piutang_aktif)}`;
+        `DJO: ${outlet.kode_djo || "-"} | Tier: ${outlet.tier_harga.toUpperCase()} | Kredit: ${outlet.izinkan_kredit ? "Ya" : "Tidak"} | Piutang aktif: ${fmtRp(outlet.sisa_piutang_aktif)}`;
 
       const qtyBks = UnitConverter.toBungkus({
         karton: document.getElementById("sale_karton").value,
@@ -493,22 +585,44 @@
     async function refreshWorkspace() {
       cachedProducts = await db.products.where("status_aktif").equals("aktif").toArray();
       cachedOutlets = await db.outlets.toArray();
+      cachedDjos = await MasterHelper.getDjos();
       const reasons = await db.no_order_reasons.where("status_aktif").equals("aktif").toArray();
       const expCats = await db.expense_categories.where("status_aktif").equals("aktif").toArray();
       const veh = await db.vehicles.get(Number(activeShift.vehicle_id));
 
+      const djoObj = cachedDjos.find((d) => String(d.kode_djo).toUpperCase() === String(activeShift.kode_djo).toUpperCase());
+      const djoTokoCount = cachedOutlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(activeShift.kode_djo).toUpperCase()).length;
+
       document.getElementById("badgeDjo").textContent = activeShift.kode_djo;
       document.getElementById("lblShiftMeta").textContent =
-        `Asisten: ${activeShift.asisten_nama} | Mobil: ${veh?.plat_nomor || "-"}`;
+        `${djoObj ? djoObj.nama_djo : activeShift.kode_djo} — Asisten: ${activeShift.asisten_nama} | Mobil: ${veh?.plat_nomor || "-"}`;
       document.getElementById("lblShiftSub").textContent =
-        `Tanggal: ${activeShift.tanggal} | KM Awal: ${activeShift.km_awal} km | Pindah DJO: ${(activeShift.riwayat_pindah_jadwal || []).length}x`;
+        `Tanggal: ${activeShift.tanggal} | Toko DJO: ${djoTokoCount} toko | KM Awal: ${activeShift.km_awal} km`;
 
-      const outletOpts = cachedOutlets
-        .map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.kode_djo || "Non-DJO"} | ${o.tier_harga})</option>`)
-        .join("");
-      ["sale_outlet_id", "noorder_outlet_id", "ret_outlet_id", "debt_outlet_id", "pindah_toko_id"].forEach((id) => {
-        document.getElementById(id).innerHTML = outletOpts;
+      const showAllOutlets = document.getElementById("chkSemuaToko").checked;
+      const djoOutlets = showAllOutlets
+        ? cachedOutlets
+        : cachedOutlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(activeShift.kode_djo).toUpperCase());
+
+      const visitOutletOpts = djoOutlets.length
+        ? djoOutlets.map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.tier_harga})</option>`).join("")
+        : `<option value="">-- Belum ada toko di ${activeShift.kode_djo} (Klik + Tambah Toko) --</option>`;
+
+      document.getElementById("sale_outlet_id").innerHTML = visitOutletOpts;
+      document.getElementById("noorder_outlet_id").innerHTML = visitOutletOpts;
+
+      const allOutletOpts = cachedOutlets.length
+        ? cachedOutlets.map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.kode_djo || "Non-DJO"} | ${o.tier_harga})</option>`).join("")
+        : `<option value="">-- Belum ada toko --</option>`;
+      ["ret_outlet_id", "debt_outlet_id", "pindah_toko_id"].forEach((id) => {
+        document.getElementById(id).innerHTML = allOutletOpts;
       });
+
+      const djoSelectHtml = cachedDjos
+        .map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`)
+        .join("");
+      document.getElementById("pindah_djo_tujuan").innerHTML = djoSelectHtml;
+      document.getElementById("pindah_toko_djo").innerHTML = djoSelectHtml;
 
       const prodOpts = cachedProducts
         .map((p) => `<option value="${p.id}">${p.sku_kode} — ${p.nama_produk}</option>`)
@@ -532,7 +646,6 @@
       updateSalePreview();
       updateReturPreview();
 
-      // Render Stok & Laporan
       const rep = await SalesApp.getShiftReport(activeShift.id);
       document.getElementById("tbodyStock").innerHTML = rep.stockSummary.map((s) => `
         <tr>
@@ -572,7 +685,8 @@
       document.getElementById("close_km_akhir").value = activeShift.km_awal || 0;
     }
 
-    // Event bindings
+    document.getElementById("chkSemuaToko").addEventListener("change", refreshWorkspace);
+
     ["sale_outlet_id", "sale_product_id", "sale_karton", "sale_bal", "sale_slop", "sale_bungkus"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateSalePreview);
       document.getElementById(id).addEventListener("change", updateSalePreview);
@@ -593,6 +707,50 @@
       document.getElementById("panelPindahJadwal").classList.toggle("hidden");
     });
 
+    document.getElementById("btnAmbilGps").addEventListener("click", async () => {
+      const btn = document.getElementById("btnAmbilGps");
+      btn.disabled = true;
+      btn.textContent = "Mengambil GPS...";
+      document.getElementById("gpsStatusText").textContent = "Status GPS: Mencari koordinat lokasi perangkat...";
+      try {
+        const pos = await SalesApp.getDevicePosition();
+        document.getElementById("field_lat").value = pos.lat;
+        document.getElementById("field_lng").value = pos.lng;
+        document.getElementById("gpsStatusText").textContent =
+          `Status GPS: Terkunci (${pos.lat}, ${pos.lng})${pos.accuracy ? ` • Akurasi ±${pos.accuracy}m` : ""}`;
+        showNotif("Titik GPS perangkat berhasil diambil.");
+      } catch (err) {
+        document.getElementById("gpsStatusText").textContent = "Status GPS: " + err.message;
+        showNotif(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ambil Lokasi GPS Sekarang";
+      }
+    });
+
+    document.getElementById("formFieldOutlet").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const created = await SalesApp.createFieldOutlet({
+          nama_toko: document.getElementById("field_nama_toko").value,
+          nama_pemilik: document.getElementById("field_nama_pemilik").value,
+          tier_harga: document.getElementById("field_tier_harga").value,
+          lat: document.getElementById("field_lat").value,
+          lng: document.getElementById("field_lng").value,
+          alamat: document.getElementById("field_alamat").value,
+          sales_id: currentSession.user_id,
+          kode_djo: activeShift.kode_djo
+        });
+        document.getElementById("formFieldOutlet").reset();
+        document.getElementById("gpsStatusText").textContent = "Status GPS: Belum diambil.";
+        showNotif(`Toko "${created.nama_toko}" (${created.kode_toko}) tersimpan ke ${activeShift.kode_djo}.`);
+        await refreshWorkspace();
+        activateSalesTab("kunjungan");
+      } catch (err) {
+        showNotif(err.message, "error");
+      }
+    });
+
     document.getElementById("formOpenShift").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
@@ -606,7 +764,7 @@
         });
         document.getElementById("openShiftSection").classList.add("hidden");
         document.getElementById("activeWorkspace").classList.remove("hidden");
-        showNotif("Shift DJO berhasil dibuka.");
+        showNotif(`Shift ${activeShift.kode_djo} dibuka.`);
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
