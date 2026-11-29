@@ -35,7 +35,7 @@ const SalesApp = {
     return shifts.find((s) => s.status_shift === "aktif") || null;
   },
 
-  async openShift({ sales_id, asisten_nama, vehicle_id, kode_djo, tanggal, km_awal }) {
+  async openShift({ sales_id, asisten_nama, vehicle_id, kode_djo, tanggal, km_awal, uang_jalan = 0 }) {
     const existing = await this.getActiveShift(sales_id);
     if (existing) {
       throw new Error(`Masih ada shift DJO aktif (${existing.kode_djo}). Tutup shift tersebut terlebih dahulu.`);
@@ -53,6 +53,7 @@ const SalesApp = {
     if (!vehicle) throw new Error("Data kendaraan tidak ditemukan.");
 
     const kmStart = Number(km_awal ?? vehicle.km_terakhir ?? 0);
+    const uangJalanAwal = Math.max(0, Number(uang_jalan || 0));
     const tgl = tanggal || new Date().toISOString().slice(0, 10);
 
     const shiftId = await db.djo_shifts.add({
@@ -64,6 +65,8 @@ const SalesApp = {
       vehicle_id: vehId,
       km_awal: kmStart,
       km_akhir: null,
+      uang_jalan_awal: uangJalanAwal,
+      sisa_uang_jalan: uangJalanAwal,
       status_shift: "aktif",
       riwayat_pindah_jadwal: [],
       opened_at: new Date().toISOString(),
@@ -74,9 +77,6 @@ const SalesApp = {
     return await db.djo_shifts.get(shiftId);
   },
 
-  /**
-   * Menambahkan toko baru langsung di lapangan (otomatis terikat ke DJO aktif, generate kode toko, & koordinat GPS)
-   */
   async createFieldOutlet({
     nama_toko,
     nama_pemilik = "",
@@ -181,7 +181,7 @@ const SalesApp = {
     if (!product) throw new Error("Produk tidak ditemukan.");
 
     const qtyBungkus = UnitConverter.toBungkus(qtyObj, product);
-    if (qtyBungkus <= 0) throw new Error("Jumlah loading harus lebih dari 0.");
+    if (qtyBungkus <= 0) throw new Error("Jumlah loading (bungkus) harus lebih dari 0.");
 
     return await db.vehicle_stock_movements.add({
       shift_id: Number(shift_id),
@@ -270,7 +270,7 @@ const SalesApp = {
     }
 
     if (preparedItems.length === 0) {
-      throw new Error("Jumlah item penjualan tidak valid.");
+      throw new Error("Jumlah item penjualan (bungkus) harus lebih dari 0.");
     }
 
     const metode = ["cash", "transfer", "kredit"].includes(metode_bayar) ? metode_bayar : "cash";
@@ -519,22 +519,53 @@ const SalesApp = {
     });
   },
 
+  /**
+   * Mencatat biaya operasional: terpakai otomatis dari sisa uang jalan terlebih dahulu
+   * sehingga tidak memotong uang hasil penjualan selama uang jalan mencukupi.
+   */
   async addExpense({ shift_id, sales_id, tanggal, category_id, nominal, metode_bayar = "cash", keterangan }) {
     const cat = await db.expense_categories.get(Number(category_id));
     const amount = Number(nominal || 0);
     if (!cat || amount <= 0) throw new Error("Kategori biaya dan nominal wajib diisi.");
 
-    return await db.expenses.add({
-      shift_id: Number(shift_id),
-      tanggal: tanggal || new Date().toISOString().slice(0, 10),
-      sales_id: Number(sales_id),
-      category_id: Number(category_id),
-      nama_biaya: cat.nama_biaya,
-      nominal: amount,
-      metode_bayar,
-      keterangan: String(keterangan || "").trim(),
-      created_at: new Date().toISOString(),
-      synced: 0
+    return await db.transaction("rw", db.djo_shifts, db.expenses, async () => {
+      const shift = await db.djo_shifts.get(Number(shift_id));
+      if (!shift) throw new Error("Shift aktif tidak ditemukan.");
+
+      const uangJalanAwal = Number(shift.uang_jalan_awal ?? shift.sisa_uang_jalan ?? 0);
+      const existingExpenses = await db.expenses.where("shift_id").equals(Number(shift_id)).toArray();
+      const totalTerpakaiSebelumnya = existingExpenses.reduce((acc, e) => acc + Number(e.dari_uang_jalan || 0), 0);
+      const sisaUjSaatIni =
+        shift.sisa_uang_jalan !== undefined && shift.sisa_uang_jalan !== null
+          ? Math.max(0, Number(shift.sisa_uang_jalan))
+          : Math.max(0, uangJalanAwal - totalTerpakaiSebelumnya);
+
+      const dariUangJalan = Math.min(amount, sisaUjSaatIni);
+      const kelebihanBiaya = Math.max(0, amount - dariUangJalan);
+      const sisaUangJalanBaru = Math.max(0, sisaUjSaatIni - dariUangJalan);
+
+      const expId = await db.expenses.add({
+        shift_id: Number(shift_id),
+        tanggal: tanggal || new Date().toISOString().slice(0, 10),
+        sales_id: Number(sales_id),
+        category_id: Number(category_id),
+        nama_biaya: cat.nama_biaya,
+        nominal: amount,
+        dari_uang_jalan: dariUangJalan,
+        kelebihan_biaya: kelebihanBiaya,
+        metode_bayar,
+        keterangan: String(keterangan || "").trim(),
+        created_at: new Date().toISOString(),
+        synced: 0
+      });
+
+      await db.djo_shifts.update(Number(shift_id), {
+        uang_jalan_awal: uangJalanAwal,
+        sisa_uang_jalan: sisaUangJalanBaru,
+        synced: 0
+      });
+
+      return expId;
     });
   },
 
@@ -583,10 +614,29 @@ const SalesApp = {
       .filter((r) => r.tipe_selisih === "ganti_sales")
       .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
 
+    const uangJalanAwal = Number(shift.uang_jalan_awal ?? shift.sisa_uang_jalan ?? 0);
+    let sisaUjBerjalan = uangJalanAwal;
+    let totalDariUangJalan = 0;
+    let totalPotongKasPenjualan = 0;
+
+    for (const e of expenses) {
+      const nom = Number(e.nominal || 0);
+      const pakaiUj = Math.min(nom, Math.max(0, sisaUjBerjalan));
+      sisaUjBerjalan = Math.max(0, sisaUjBerjalan - pakaiUj);
+      totalDariUangJalan += pakaiUj;
+
+      const kelebihanBiaya = Math.max(0, nom - pakaiUj);
+      if (e.metode_bayar === "cash") {
+        totalPotongKasPenjualan += kelebihanBiaya;
+      }
+    }
+
+    const sisaUangJalan = Math.max(0, uangJalanAwal - totalDariUangJalan);
     const totalBiayaCash = expenses.filter((e) => e.metode_bayar === "cash").reduce((a, b) => a + Number(b.nominal || 0), 0);
     const totalBiayaAll = expenses.reduce((a, b) => a + Number(b.nominal || 0), 0);
 
-    const wajibSetorTunai = omzetCash + pelunasanCash + returBayarTokoCash - totalBiayaCash - returGantiSales;
+    const wajibSetorTunai =
+      omzetCash + pelunasanCash + returBayarTokoCash - totalPotongKasPenjualan - returGantiSales;
     const totalTerverifikasiTransfer = omzetTransfer + pelunasanTransfer + returBayarTokoTransfer;
 
     return {
@@ -609,6 +659,10 @@ const SalesApp = {
         returBayarTokoCash,
         returBayarTokoTransfer,
         returGantiSales,
+        uangJalanAwal,
+        totalDariUangJalan,
+        sisaUangJalan,
+        totalPotongKasPenjualan,
         totalBiayaCash,
         totalBiayaAll,
         wajibSetorTunai,
