@@ -27,10 +27,10 @@
   <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
     <div id="notifBox" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- PANEL 1: BUKA SHIFT AWAL (DROPDOWN DJO, ASISTEN & MOBIL) -->
+    <!-- PANEL 1: BUKA SHIFT AWAL -->
     <section id="openShiftSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-      <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Pilih DJO)</h2>
-      <p class="text-xs text-slate-500 mb-4">Pilih DJO dari dropdown, nama asisten, serta mobil yang tersedia untuk memuat data toko DJO tersebut.</p>
+      <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Pilih DJO & Uang Jalan)</h2>
+      <p class="text-xs text-slate-500 mb-4">Pilih DJO dari dropdown, nama asisten, mobil, KM awal, serta uang jalan operasional.</p>
 
       <form id="formOpenShift" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
@@ -54,8 +54,12 @@
           <label class="block text-xs font-medium text-slate-600 mb-1">KM Awal Kendaraan</label>
           <input id="shift_km_awal" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="flex items-end">
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Uang Jalan Operasional (Rp)</label>
+          <input id="shift_uang_jalan" type="number" min="0" value="0" placeholder="Contoh: 150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+          <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
             Mulai Operasional DJO
           </button>
         </div>
@@ -151,14 +155,10 @@
               <select id="sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah (Karton | Bal | Slop | Bungkus)</label>
-              <div class="grid grid-cols-4 gap-2">
-                <input id="sale_karton" type="number" min="0" value="0" placeholder="Karton" class="px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-                <input id="sale_bal" type="number" min="0" value="0" placeholder="Bal" class="px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-                <input id="sale_slop" type="number" min="0" value="0" placeholder="Slop" class="px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-                <input id="sale_bungkus" type="number" min="0" value="0" placeholder="Bks" class="px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-              </div>
-              <p id="sale_preview" class="text-xs font-semibold text-emerald-700 mt-1">Total: 0 bungkus — Rp 0</p>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Penjualan (Bungkus) *</label>
+              <input id="sale_bungkus" type="number" min="1" required placeholder="Contoh: 800" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <p id="sale_konversi_ket" class="text-xs font-semibold text-blue-700 mt-1">Konversi: 0 Bungkus</p>
+              <p id="sale_preview" class="text-xs font-semibold text-emerald-700 mt-0.5">Total Harga: Rp 0</p>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
@@ -347,7 +347,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold">Biaya Operasional Harian</h3>
+          <h3 class="text-base font-bold">Biaya Operasional Harian (Otomatis Pakai Uang Jalan)</h3>
           <form id="formExpense" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
@@ -358,9 +358,9 @@
               <input id="exp_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Sumber Dana</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jika Uang Jalan Habis, Kelebihan Diambil Dari</label>
               <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="cash">Potong Kas Tunai (Cash)</option>
+                <option value="cash">Kas Tunai (Cash)</option>
                 <option value="transfer">Transfer / Non-Tunai</option>
               </select>
             </div>
@@ -375,29 +375,18 @@
       <!-- SUB-TAB 4: STOK MOBIL -->
       <div id="stab-stok" class="stab-panel hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-base font-bold mb-3">Input Loading Stok Awal Kendaraan</h3>
-          <form id="formLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <div class="lg:col-span-2">
+          <h3 class="text-base font-bold mb-3">Input Loading Stok Awal Kendaraan (Bungkus)</h3>
+          <form id="formLoading" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="sm:col-span-2">
               <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
               <select id="load_prod_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Karton</label>
-              <input id="load_karton" type="number" min="0" value="0" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
+              <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Loading (Bungkus) *</label>
+              <input id="load_bungkus" type="number" min="1" required placeholder="Contoh: 800" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Bal</label>
-              <input id="load_bal" type="number" min="0" value="0" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Slop</label>
-              <input id="load_slop" type="number" min="0" value="0" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Bungkus</label>
-              <input id="load_bungkus" type="number" min="0" value="0" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-sm text-center" />
-            </div>
-            <div class="sm:col-span-2 lg:col-span-6">
+            <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p id="load_konversi_ket" class="text-xs font-semibold text-blue-700">Konversi: 0 Bungkus</p>
               <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
                 Tambah Stok Loading
               </button>
@@ -450,6 +439,18 @@
     let cachedDjos = [];
 
     const fmtRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function formatBungkusKonversi(totalBungkus, prod) {
+      const bks = Math.max(0, Math.round(Number(totalBungkus || 0)));
+      const labelSatuan = UnitConverter.formatLabel(bks, prod || {});
+      const besarNama = prod?.satuan_besar_utama || "karton";
+      const parsed = UnitConverter.fromBungkus(bks, prod || {});
+
+      if (bks > 0 && parsed.karton > 0 && parsed.bal === 0 && parsed.slop === 0 && parsed.bungkus === 0) {
+        return `${bks} Bungkus = ${parsed.karton} ${besarNama.charAt(0).toUpperCase() + besarNama.slice(1)} (${labelSatuan})`;
+      }
+      return `${bks} Bungkus = ${labelSatuan}`;
+    }
 
     function showNotif(msg, type = "success") {
       const box = document.getElementById("notifBox");
@@ -523,28 +524,31 @@
       document.getElementById("shift_tanggal").value = new Date().toISOString().slice(0, 10);
     }
 
+    function updateLoadingPreview() {
+      const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("load_prod_id").value));
+      const bks = Number(document.getElementById("load_bungkus").value || 0);
+      document.getElementById("load_konversi_ket").textContent = "Konversi: " + formatBungkusKonversi(bks, prod);
+    }
+
     function updateSalePreview() {
       const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("sale_outlet_id").value));
       const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("sale_product_id").value));
+      const qtyBks = Math.max(0, Number(document.getElementById("sale_bungkus").value || 0));
+
+      document.getElementById("sale_konversi_ket").textContent = "Konversi: " + formatBungkusKonversi(qtyBks, prod);
+
       if (!outlet || !prod) {
         document.getElementById("sale_outlet_info").textContent = "Pilih toko pada DJO aktif atau klik + Tambah Toko Baru (GPS).";
-        document.getElementById("sale_preview").textContent = "Total: 0 bungkus — Rp 0";
+        document.getElementById("sale_preview").textContent = "Total Harga: Rp 0";
         return;
       }
 
       document.getElementById("sale_outlet_info").textContent =
         `DJO: ${outlet.kode_djo || "-"} | Tier: ${outlet.tier_harga.toUpperCase()} | Kredit: ${outlet.izinkan_kredit ? "Ya" : "Tidak"} | Piutang aktif: ${fmtRp(outlet.sisa_piutang_aktif)}`;
 
-      const qtyBks = UnitConverter.toBungkus({
-        karton: document.getElementById("sale_karton").value,
-        bal: document.getElementById("sale_bal").value,
-        slop: document.getElementById("sale_slop").value,
-        bungkus: document.getElementById("sale_bungkus").value
-      }, prod);
-
       const harga = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
       document.getElementById("sale_preview").textContent =
-        `Total: ${qtyBks} bungkus (${UnitConverter.formatLabel(qtyBks, prod)}) × ${fmtRp(harga)} = ${fmtRp(qtyBks * harga)}`;
+        `Total Harga: ${qtyBks} bungkus × ${fmtRp(harga)} = ${fmtRp(qtyBks * harga)}`;
     }
 
     function updateReturPreview() {
@@ -589,6 +593,8 @@
       const reasons = await db.no_order_reasons.where("status_aktif").equals("aktif").toArray();
       const expCats = await db.expense_categories.where("status_aktif").equals("aktif").toArray();
       const veh = await db.vehicles.get(Number(activeShift.vehicle_id));
+      const rep = await SalesApp.getShiftReport(activeShift.id);
+      const k = rep.keuangan;
 
       const djoObj = cachedDjos.find((d) => String(d.kode_djo).toUpperCase() === String(activeShift.kode_djo).toUpperCase());
       const djoTokoCount = cachedOutlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(activeShift.kode_djo).toUpperCase()).length;
@@ -597,7 +603,7 @@
       document.getElementById("lblShiftMeta").textContent =
         `${djoObj ? djoObj.nama_djo : activeShift.kode_djo} — Asisten: ${activeShift.asisten_nama} | Mobil: ${veh?.plat_nomor || "-"}`;
       document.getElementById("lblShiftSub").textContent =
-        `Tanggal: ${activeShift.tanggal} | Toko DJO: ${djoTokoCount} toko | KM Awal: ${activeShift.km_awal} km`;
+        `Tanggal: ${activeShift.tanggal} | Toko DJO: ${djoTokoCount} toko | Sisa Uang Jalan: ${fmtRp(k.sisaUangJalan)} (Awal: ${fmtRp(k.uangJalanAwal)})`;
 
       const showAllOutlets = document.getElementById("chkSemuaToko").checked;
       const djoOutlets = showAllOutlets
@@ -643,10 +649,10 @@
       document.getElementById("debt_outlet_saldo").textContent =
         `Sisa piutang aktif toko: ${fmtRp(debtOutlet?.sisa_piutang_aktif || 0)}`;
 
+      updateLoadingPreview();
       updateSalePreview();
       updateReturPreview();
 
-      const rep = await SalesApp.getShiftReport(activeShift.id);
       document.getElementById("tbodyStock").innerHTML = rep.stockSummary.map((s) => `
         <tr>
           <td class="py-2 pr-3 font-medium">${s.product.nama_produk}</td>
@@ -657,7 +663,6 @@
         </tr>
       `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada data produk</td></tr>`;
 
-      const k = rep.keuangan;
       document.getElementById("salesReportContainer").innerHTML = `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
@@ -671,14 +676,14 @@
             <div class="text-xs text-slate-500">Kredit baru: ${fmtRp(k.omzetKredit)}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500">Wajib Setor Tunai (Cash)</div>
+            <div class="text-xs text-slate-500">Wajib Setor Tunai (Penjualan)</div>
             <div class="text-lg font-bold text-emerald-700">${fmtRp(k.wajibSetorTunai)}</div>
-            <div class="text-xs text-slate-500">Biaya kas: ${fmtRp(k.totalBiayaCash)}</div>
+            <div class="text-xs text-slate-500">Potong kas biaya: ${fmtRp(k.totalPotongKasPenjualan)}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500">Total Transfer</div>
-            <div class="text-lg font-bold text-slate-800">${fmtRp(k.totalTerverifikasiTransfer)}</div>
-            <div class="text-xs text-slate-500">Ganti selisih sales: ${fmtRp(k.returGantiSales)}</div>
+            <div class="text-xs text-slate-500">Uang Jalan & Transfer</div>
+            <div class="text-lg font-bold text-slate-800">Sisa UJ: ${fmtRp(k.sisaUangJalan)}</div>
+            <div class="text-xs text-slate-500">Terpakai UJ: ${fmtRp(k.totalDariUangJalan)} | Trf: ${fmtRp(k.totalTerverifikasiTransfer)}</div>
           </div>
         </div>
       `;
@@ -687,7 +692,12 @@
 
     document.getElementById("chkSemuaToko").addEventListener("change", refreshWorkspace);
 
-    ["sale_outlet_id", "sale_product_id", "sale_karton", "sale_bal", "sale_slop", "sale_bungkus"].forEach((id) => {
+    ["load_prod_id", "load_bungkus"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLoadingPreview);
+      document.getElementById(id).addEventListener("change", updateLoadingPreview);
+    });
+
+    ["sale_outlet_id", "sale_product_id", "sale_bungkus"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateSalePreview);
       document.getElementById(id).addEventListener("change", updateSalePreview);
     });
@@ -760,7 +770,8 @@
           vehicle_id: document.getElementById("shift_vehicle_id").value,
           kode_djo: document.getElementById("shift_kode_djo").value,
           tanggal: document.getElementById("shift_tanggal").value,
-          km_awal: document.getElementById("shift_km_awal").value
+          km_awal: document.getElementById("shift_km_awal").value,
+          uang_jalan: document.getElementById("shift_uang_jalan").value
         });
         document.getElementById("openShiftSection").classList.add("hidden");
         document.getElementById("activeWorkspace").classList.remove("hidden");
@@ -822,14 +833,11 @@
           items: [{
             product_id: document.getElementById("sale_product_id").value,
             qtyObj: {
-              karton: document.getElementById("sale_karton").value,
-              bal: document.getElementById("sale_bal").value,
-              slop: document.getElementById("sale_slop").value,
               bungkus: document.getElementById("sale_bungkus").value
             }
           }]
         });
-        ["sale_karton", "sale_bal", "sale_slop", "sale_bungkus"].forEach((id) => (document.getElementById(id).value = 0));
+        document.getElementById("sale_bungkus").value = "";
         document.getElementById("sale_catatan").value = "";
         showNotif("Transaksi penjualan tersimpan & stok mobil terpotong.");
         await refreshWorkspace();
@@ -932,7 +940,7 @@
           keterangan: document.getElementById("exp_ket").value
         });
         e.target.reset();
-        showNotif("Biaya operasional tercatat.");
+        showNotif("Biaya operasional tercatat (otomatis memakai uang jalan bila tersedia).");
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -948,13 +956,10 @@
           tanggal: activeShift.tanggal,
           product_id: document.getElementById("load_prod_id").value,
           qtyObj: {
-            karton: document.getElementById("load_karton").value,
-            bal: document.getElementById("load_bal").value,
-            slop: document.getElementById("load_slop").value,
             bungkus: document.getElementById("load_bungkus").value
           }
         });
-        ["load_karton", "load_bal", "load_slop", "load_bungkus"].forEach((id) => (document.getElementById(id).value = 0));
+        document.getElementById("load_bungkus").value = "";
         showNotif("Stok loading awal ditambahkan.");
         await refreshWorkspace();
       } catch (err) {
