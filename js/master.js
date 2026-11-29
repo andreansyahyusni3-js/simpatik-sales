@@ -1,9 +1,6 @@
 // js/master.js
 // Bergantung pada js/db.js (db, UnitConverter, PricingHelper, SeedHelper)
 
-/**
- * Helper generate kode berurut otomatis (misal: PRD-001, TKO-001, KND-001, USR-SLS-001)
- */
 async function generateNextCode(tableName, fieldName, prefix, digits = 3) {
   const rows = await db[tableName].toArray();
   let maxNum = 0;
@@ -23,9 +20,6 @@ async function generateNextCode(tableName, fieldName, prefix, digits = 3) {
 }
 
 const MasterHelper = {
-  /**
-   * Mengecek status servis dan surat-menyurat kendaraan untuk monitoring Admin
-   */
   evaluateVehicleStatus(vehicle = {}) {
     const kmSekarang = Number(vehicle.km_terakhir || 0);
     const kmServisTerakhir = Number(vehicle.km_servis_terakhir || 0);
@@ -51,21 +45,18 @@ const MasterHelper = {
 
     const alerts = [];
 
-    // Cek KM Servis
     if (sisaKmServis <= 0) {
       alerts.push(`Lewat batas KM servis (${sisaKmServis} km)`);
     } else if (sisaKmServis <= 500) {
       alerts.push(`Mendekati KM servis (sisa ${sisaKmServis} km)`);
     }
 
-    // Cek Tanggal Servis Berikutnya
     const daysServis = daysUntil(vehicle.tanggal_servis_berikutnya);
     if (daysServis !== null) {
       if (daysServis < 0) alerts.push(`Jadwal servis lewat ${Math.abs(daysServis)} hari`);
       else if (daysServis <= 7) alerts.push(`Jadwal servis ${daysServis} hari lagi`);
     }
 
-    // Cek Surat-Menyurat Kendaraan
     const docs = [
       { label: "STNK Tahunan", val: vehicle.stnk_tahunan },
       { label: "STNK 5 Tahunan", val: vehicle.stnk_lima_tahunan },
@@ -90,12 +81,48 @@ const MasterHelper = {
       statusArmada = "MENDEKATI_JATUH_TEMPO";
     }
 
-    return {
-      nextKmServis,
-      sisaKmServis,
-      statusArmada,
-      alerts
+    return { nextKmServis, sisaKmServis, statusArmada, alerts };
+  },
+
+  // ---------------- DJO MASTERS ----------------
+  async getDjos() {
+    return await db.djo_masters.orderBy("id").toArray();
+  },
+
+  async saveDjo(data, id = null) {
+    let kodeDjo = String(data.kode_djo || "").trim().toUpperCase();
+    if (!id && !kodeDjo) {
+      kodeDjo = await generateNextCode("djo_masters", "kode_djo", "DJO", 2);
+    }
+
+    const jadwalArray = Array.isArray(data.jadwal_hari)
+      ? data.jadwal_hari
+      : String(data.jadwal_hari || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const payload = {
+      kode_djo: kodeDjo,
+      nama_djo: String(data.nama_djo || "").trim(),
+      wilayah: String(data.wilayah || "").trim(),
+      jadwal_hari: jadwalArray,
+      status_aktif: data.status_aktif === "nonaktif" ? "nonaktif" : "aktif"
     };
+
+    if (!payload.kode_djo || !payload.nama_djo) {
+      throw new Error("Kode DJO dan Nama DJO wajib diisi.");
+    }
+
+    if (id) {
+      await db.djo_masters.update(Number(id), payload);
+      return Number(id);
+    }
+    return await db.djo_masters.add(payload);
+  },
+
+  async deleteDjo(id) {
+    return await db.djo_masters.delete(Number(id));
   },
 
   // ---------------- USERS ----------------
@@ -126,12 +153,10 @@ const MasterHelper = {
     if (!payload.kode_user || !payload.nama || !payload.username) {
       throw new Error("Nama Lengkap dan Username wajib diisi.");
     }
-
     if (id) {
       await db.users.update(Number(id), payload);
       return Number(id);
     }
-
     if (!payload.pin_atau_pass) payload.pin_atau_pass = "1234";
     return await db.users.add(payload);
   },
@@ -169,12 +194,10 @@ const MasterHelper = {
     if (!payload.sku_kode || !payload.nama_produk) {
       throw new Error("Nama Produk wajib diisi.");
     }
-
     if (id) {
       await db.products.update(Number(id), payload);
       return Number(id);
     }
-
     return await db.products.add(payload);
   },
 
@@ -206,8 +229,8 @@ const MasterHelper = {
       nama_pemilik: String(data.nama_pemilik || "").trim(),
       alamat: String(data.alamat || "").trim(),
       koordinat_gps: {
-        lat: data.lat !== "" && data.lat !== undefined ? Number(data.lat) : null,
-        lng: data.lng !== "" && data.lng !== undefined ? Number(data.lng) : null
+        lat: data.lat !== "" && data.lat !== null && data.lat !== undefined ? Number(data.lat) : null,
+        lng: data.lng !== "" && data.lng !== null && data.lng !== undefined ? Number(data.lng) : null
       },
       tier_harga: ["ritel", "grosir", "star_outlet"].includes(data.tier_harga)
         ? data.tier_harga
@@ -225,12 +248,10 @@ const MasterHelper = {
     if (!payload.kode_toko || !payload.nama_toko) {
       throw new Error("Nama Toko wajib diisi.");
     }
-
     if (id) {
       await db.outlets.update(Number(id), payload);
       return Number(id);
     }
-
     return await db.outlets.add(payload);
   },
 
@@ -271,12 +292,10 @@ const MasterHelper = {
     if (!payload.kode_kendaraan || !payload.plat_nomor) {
       throw new Error("Plat Nomor wajib diisi.");
     }
-
     if (id) {
       await db.vehicles.update(Number(id), payload);
       return Number(id);
     }
-
     return await db.vehicles.add(payload);
   },
 
