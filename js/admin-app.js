@@ -1,10 +1,87 @@
 // js/admin-app.js
 // Bergantung pada js/db.js, js/master.js, dan SheetJS (XLSX)
 
+function hitungKeuanganShift(shift, txs, returns, debtPayments, expenses) {
+  const omzetCash = txs
+    .filter((t) => t.metode_bayar === "cash")
+    .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
+  const omzetTransfer = txs
+    .filter((t) => t.metode_bayar === "transfer")
+    .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
+  const omzetKredit = txs
+    .filter((t) => t.metode_bayar === "kredit")
+    .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
+  const totalOmzet = omzetCash + omzetTransfer + omzetKredit;
+
+  const pelunasanCash = debtPayments
+    .filter((p) => p.metode_terima === "cash")
+    .reduce((a, b) => a + Number(b.nominal || 0), 0);
+  const pelunasanTransfer = debtPayments
+    .filter((p) => p.metode_terima === "transfer")
+    .reduce((a, b) => a + Number(b.nominal || 0), 0);
+
+  const returBayarTokoCash = returns
+    .filter((r) => r.tipe_selisih === "bayar_toko" && r.metode_selisih === "cash")
+    .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
+  const returBayarTokoTransfer = returns
+    .filter((r) => r.tipe_selisih === "bayar_toko" && r.metode_selisih === "transfer")
+    .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
+  const returGantiSales = returns
+    .filter((r) => r.tipe_selisih === "ganti_sales")
+    .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
+
+  // Uang jalan terpakai otomatis saat ada biaya dan tidak memotong uang penjualan
+  const uangJalanAwal = Number(shift?.uang_jalan_awal ?? shift?.sisa_uang_jalan ?? 0);
+  let sisaUjBerjalan = uangJalanAwal;
+  let totalDariUangJalan = 0;
+  let totalPotongKasPenjualan = 0;
+
+  for (const e of expenses) {
+    const nom = Number(e.nominal || 0);
+    const pakaiUj = Math.min(nom, Math.max(0, sisaUjBerjalan));
+    sisaUjBerjalan = Math.max(0, sisaUjBerjalan - pakaiUj);
+    totalDariUangJalan += pakaiUj;
+
+    const kelebihanBiaya = Math.max(0, nom - pakaiUj);
+    if (e.metode_bayar === "cash") {
+      totalPotongKasPenjualan += kelebihanBiaya;
+    }
+  }
+
+  const sisaUangJalan = Math.max(0, uangJalanAwal - totalDariUangJalan);
+  const totalBiayaCash = expenses
+    .filter((e) => e.metode_bayar === "cash")
+    .reduce((a, b) => a + Number(b.nominal || 0), 0);
+  const totalBiayaAll = expenses.reduce((a, b) => a + Number(b.nominal || 0), 0);
+  const costRatio = totalOmzet > 0 ? (totalBiayaAll / totalOmzet) * 100 : 0;
+
+  const wajibSetorTunai =
+    omzetCash + pelunasanCash + returBayarTokoCash - totalPotongKasPenjualan - returGantiSales;
+  const totalTransfer = omzetTransfer + pelunasanTransfer + returBayarTokoTransfer;
+
+  return {
+    omzetCash,
+    omzetTransfer,
+    omzetKredit,
+    totalOmzet,
+    pelunasanCash,
+    pelunasanTransfer,
+    returBayarTokoCash,
+    returBayarTokoTransfer,
+    returGantiSales,
+    uangJalanAwal,
+    totalDariUangJalan,
+    sisaUangJalan,
+    totalPotongKasPenjualan,
+    totalBiayaCash,
+    totalBiayaAll,
+    costRatio,
+    wajibSetorTunai,
+    totalTransfer
+  };
+}
+
 const AdminApp = {
-  /**
-   * Mengambil seluruh shift DJO dengan filter opsional (tanggal, kode_djo, sales_id)
-   */
   async getFilteredShifts({ tanggal = "", kode_djo = "", sales_id = "" } = {}) {
     let shifts = await db.djo_shifts.orderBy("id").reverse().toArray();
     if (tanggal) {
@@ -21,8 +98,40 @@ const AdminApp = {
   },
 
   /**
-   * Menyusun analisis lengkap untuk satu Shift DJO
+   * Menghapus laporan/sesi shift DJO beserta data operasional terkait shift tersebut
    */
+  async deleteShiftReport(shiftId) {
+    const idNum = Number(shiftId);
+    const shift = await db.djo_shifts.get(idNum);
+    if (!shift) throw new Error("Laporan shift tidak ditemukan.");
+
+    await db.transaction(
+      "rw",
+      db.djo_shifts,
+      db.visits,
+      db.transactions,
+      db.returns,
+      db.debt_payments,
+      db.expenses,
+      db.vehicle_stock_movements,
+      async () => {
+        await db.visits.where("shift_id").equals(idNum).delete();
+        await db.transactions.where("shift_id").equals(idNum).delete();
+        await db.returns.where("shift_id").equals(idNum).delete();
+
+        const allPays = await db.debt_payments.toArray();
+        const payIds = allPays.filter((p) => Number(p.shift_id) === idNum).map((p) => p.id);
+        if (payIds.length > 0) await db.debt_payments.bulkDelete(payIds);
+
+        await db.expenses.where("shift_id").equals(idNum).delete();
+        await db.vehicle_stock_movements.where("shift_id").equals(idNum).delete();
+        await db.djo_shifts.delete(idNum);
+      }
+    );
+
+    return true;
+  },
+
   async getShiftAudit(shiftId) {
     const idNum = Number(shiftId);
     const shift = await db.djo_shifts.get(idNum);
@@ -35,7 +144,6 @@ const AdminApp = {
     const txs = await db.transactions.where("shift_id").equals(idNum).toArray();
     const returns = await db.returns.where("shift_id").equals(idNum).toArray();
 
-    // Baca debt_payments secara aman tanpa bergantung pada index shift_id
     const allDebtPayments = await db.debt_payments.toArray();
     const debtPayments = allDebtPayments.filter((p) => Number(p.shift_id) === idNum);
 
@@ -44,7 +152,6 @@ const AdminApp = {
     const products = await db.products.toArray();
     const outlets = await db.outlets.toArray();
 
-    // Hitung KPI EC & Pindah Jadwal
     const ecVisits = visits.filter((v) => v.status_kunjungan === "effective_call");
     const validVisits = visits.filter(
       (v) =>
@@ -56,46 +163,8 @@ const AdminApp = {
     );
     const strikeRate = validVisits.length > 0 ? (ecVisits.length / validVisits.length) * 100 : 0;
 
-    // Keuangan & Cost Ratio
-    const omzetCash = txs
-      .filter((t) => t.metode_bayar === "cash")
-      .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
-    const omzetTransfer = txs
-      .filter((t) => t.metode_bayar === "transfer")
-      .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
-    const omzetKredit = txs
-      .filter((t) => t.metode_bayar === "kredit")
-      .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
-    const totalOmzet = omzetCash + omzetTransfer + omzetKredit;
+    const keuangan = hitungKeuanganShift(shift, txs, returns, debtPayments, expenses);
 
-    const pelunasanCash = debtPayments
-      .filter((p) => p.metode_terima === "cash")
-      .reduce((a, b) => a + Number(b.nominal || 0), 0);
-    const pelunasanTransfer = debtPayments
-      .filter((p) => p.metode_terima === "transfer")
-      .reduce((a, b) => a + Number(b.nominal || 0), 0);
-
-    const returBayarTokoCash = returns
-      .filter((r) => r.tipe_selisih === "bayar_toko" && r.metode_selisih === "cash")
-      .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
-    const returBayarTokoTransfer = returns
-      .filter((r) => r.tipe_selisih === "bayar_toko" && r.metode_selisih === "transfer")
-      .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
-    const returGantiSales = returns
-      .filter((r) => r.tipe_selisih === "ganti_sales")
-      .reduce((a, b) => a + Number(b.selisih_nominal || 0), 0);
-
-    const totalBiayaCash = expenses
-      .filter((e) => e.metode_bayar === "cash")
-      .reduce((a, b) => a + Number(b.nominal || 0), 0);
-    const totalBiayaAll = expenses.reduce((a, b) => a + Number(b.nominal || 0), 0);
-    const costRatio = totalOmzet > 0 ? (totalBiayaAll / totalOmzet) * 100 : 0;
-
-    const wajibSetorTunai =
-      omzetCash + pelunasanCash + returBayarTokoCash - totalBiayaCash - returGantiSales;
-    const totalTransfer = omzetTransfer + pelunasanTransfer + returBayarTokoTransfer;
-
-    // Audit Stok per Produk
     const stockAudit = products
       .map((prod) => {
         const pMoves = movements.filter((m) => Number(m.product_id) === Number(prod.id));
@@ -128,7 +197,6 @@ const AdminApp = {
       })
       .filter((s) => s.loadingAwal > 0 || s.returMasuk > 0 || s.terjual > 0 || s.keluarGanti > 0);
 
-    // Rincian Kunjungan & Transaksi per Toko (untuk Call Sheet)
     const callSheetRows = visits.map((v, idx) => {
       const outlet = outlets.find((o) => Number(o.id) === Number(v.outlet_id));
       const tx = txs.find((t) => Number(t.visit_id) === Number(v.id));
@@ -173,22 +241,7 @@ const AdminApp = {
         rescheduledCount: rescheduledVisits.length,
         shiftRescheduleLogs: shift.riwayat_pindah_jadwal || []
       },
-      keuangan: {
-        omzetCash,
-        omzetTransfer,
-        omzetKredit,
-        totalOmzet,
-        pelunasanCash,
-        pelunasanTransfer,
-        returBayarTokoCash,
-        returBayarTokoTransfer,
-        returGantiSales,
-        totalBiayaCash,
-        totalBiayaAll,
-        costRatio,
-        wajibSetorTunai,
-        totalTransfer
-      },
+      keuangan,
       stockAudit,
       callSheetRows,
       returns,
@@ -196,9 +249,6 @@ const AdminApp = {
     };
   },
 
-  /**
-   * Mengambil ringkasan piutang aktif seluruh toko
-   */
   async getActiveDebtsSummary() {
     const outlets = await db.outlets.toArray();
     const withDebt = outlets.filter((o) => Number(o.sisa_piutang_aktif || 0) > 0);
@@ -206,9 +256,6 @@ const AdminApp = {
     return { outletsWithDebt: withDebt, totalPiutang };
   },
 
-  /**
-   * Ekspor Laporan DJO ke file Excel (.xlsx) menggunakan SheetJS
-   */
   async exportShiftToExcel(shiftId) {
     if (typeof XLSX === "undefined") {
       throw new Error("Library SheetJS (XLSX) belum dimuat.");
@@ -218,7 +265,6 @@ const AdminApp = {
 
     const wb = XLSX.utils.book_new();
 
-    // Sheet 1: Ringkasan DJO, EC, Keuangan & Pindah Jadwal
     const summaryRows = [
       ["LAPORAN OPERASIONAL DJO — SIMPATIK SFA"],
       ["Kode DJO Aktif", audit.shift.kode_djo],
@@ -241,25 +287,23 @@ const AdminApp = {
       ["Kunjungan Pindah Jadwal", audit.kpi.rescheduledCount],
       ["Perpindahan DJO dalam Shift", audit.kpi.shiftRescheduleLogs.length],
       [],
-      ["RINGKASAN KEUANGAN & SETORAN"],
+      ["RINGKASAN KEUANGAN, UANG JALAN & SETORAN"],
       ["Omzet Cash", audit.keuangan.omzetCash],
       ["Omzet Transfer", audit.keuangan.omzetTransfer],
       ["Omzet Kredit (Piutang Baru)", audit.keuangan.omzetKredit],
       ["Total Omzet Kotor", audit.keuangan.totalOmzet],
-      ["Pelunasan Kredit (Cash)", audit.keuangan.pelunasanCash],
-      ["Pelunasan Kredit (Transfer)", audit.keuangan.pelunasanTransfer],
-      ["Selisih Retur Dibayar Toko (Cash)", audit.keuangan.returBayarTokoCash],
-      ["Selisih Retur Dibayar Toko (Transfer)", audit.keuangan.returBayarTokoTransfer],
-      ["Selisih Retur Diganti Sales", audit.keuangan.returGantiSales],
+      ["Uang Jalan Awal", audit.keuangan.uangJalanAwal],
+      ["Biaya Terpakai dari Uang Jalan", audit.keuangan.totalDariUangJalan],
+      ["Sisa Uang Jalan", audit.keuangan.sisaUangJalan],
+      ["Biaya Melebihi Uang Jalan (Potong Kas)", audit.keuangan.totalPotongKasPenjualan],
       ["Total Biaya Operasional", audit.keuangan.totalBiayaAll],
       ["Cost Ratio (%)", `${audit.keuangan.costRatio.toFixed(2)}%`],
-      ["Wajib Setor Tunai (Cash)", audit.keuangan.wajibSetorTunai],
+      ["Wajib Setor Tunai (Penjualan)", audit.keuangan.wajibSetorTunai],
       ["Total Terverifikasi Transfer", audit.keuangan.totalTransfer]
     ];
     const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
     XLSX.utils.book_append_sheet(wb, wsSummary, "Ringkasan_DJO");
 
-    // Sheet 2: Call Sheet Kunjungan & Transaksi
     const wsCallSheet = XLSX.utils.json_to_sheet(
       audit.callSheetRows.length
         ? audit.callSheetRows
@@ -267,7 +311,6 @@ const AdminApp = {
     );
     XLSX.utils.book_append_sheet(wb, wsCallSheet, "Call_Sheet_Kunjungan");
 
-    // Sheet 3: Audit Stok Kendaraan
     const stockRows = audit.stockAudit.map((s) => ({
       SKU: s.sku_kode,
       Produk: s.nama_produk,
@@ -283,7 +326,6 @@ const AdminApp = {
     );
     XLSX.utils.book_append_sheet(wb, wsStock, "Audit_Stok_Mobil");
 
-    // Sheet 4: Log Pindah Jadwal & Retur
     const logRows = [
       ...audit.kpi.shiftRescheduleLogs.map((l) => ({
         Jenis: "Pindah DJO Shift",
