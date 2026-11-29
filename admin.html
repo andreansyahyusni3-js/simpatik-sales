@@ -38,14 +38,17 @@
       <button data-tab="monitoring" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white cursor-pointer">
         Monitoring DJO & EC
       </button>
-      <button data-tab="piutang" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-        Piutang Toko
+      <button data-tab="djos" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+        Master DJO
+      </button>
+      <button data-tab="outlets" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+        Toko / Outlet
       </button>
       <button data-tab="products" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
         Produk & Harga
       </button>
-      <button data-tab="outlets" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-        Toko / Outlet
+      <button data-tab="piutang" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+        Piutang Toko
       </button>
       <button data-tab="vehicles" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
         Kendaraan, Servis & Surat
@@ -58,7 +61,7 @@
       </button>
     </div>
 
-    <!-- TAB 0: MONITORING DJO, EC, AUDIT STOK & EKSPOR EXCEL -->
+    <!-- TAB MONITORING DJO, EC, AUDIT STOK & EKSPOR EXCEL -->
     <section id="tab-monitoring" class="tab-panel space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
@@ -91,35 +94,150 @@
         </div>
       </div>
 
-      <!-- Detail Audit Shift Terpilih -->
       <div id="shiftAuditDetail" class="hidden space-y-4"></div>
     </section>
 
-    <!-- TAB PIUTANG TOKO -->
-    <section id="tab-piutang" class="tab-panel hidden space-y-4">
+    <!-- TAB MASTER DJO -->
+    <section id="tab-djos" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base font-bold">Rekap Piutang Aktif Toko (Kredit Penuh)</h2>
-          <div id="totalPiutangBadge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">Total: Rp 0</div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2 pr-3">Kode</th>
-                <th class="py-2 pr-3">Nama Toko</th>
-                <th class="py-2 pr-3">Tier</th>
-                <th class="py-2 pr-3">Limit Kredit</th>
-                <th class="py-2">Sisa Piutang Aktif</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyDebts" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <h2 class="text-base font-bold mb-4">Input & Kelola Master DJO</h2>
+        <form id="formDjo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="hidden" id="djo_id" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO (Kosongkan = Otomatis)</label>
+            <input id="djo_kode_input" placeholder="Misal: DJO-03" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama DJO / Rute *</label>
+            <input id="djo_nama" required placeholder="Contoh: DJO 03 — Rute Selatan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Wilayah / Area</label>
+            <input id="djo_wilayah" placeholder="Kecamatan / Kawasan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+            <select id="djo_status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="aktif">aktif</option>
+              <option value="nonaktif">nonaktif</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+              Simpan DJO
+            </button>
+            <button type="button" id="btnResetDjo" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium hover:bg-slate-50 cursor-pointer">
+              Reset Form
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+        <h3 class="text-sm font-bold mb-3">Daftar DJO & Jumlah Toko</h3>
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-3">Kode DJO</th>
+              <th class="py-2 pr-3">Nama DJO</th>
+              <th class="py-2 pr-3">Wilayah</th>
+              <th class="py-2 pr-3">Jumlah Toko</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDjos" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- TAB 1: PRODUK -->
+    <!-- TAB TOKO / OUTLET -->
+    <section id="tab-outlets" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="text-base font-bold mb-4">Form Master Toko / Outlet</h2>
+        <form id="formOutlet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="hidden" id="outlet_id" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kode Toko (Otomatis)</label>
+            <input id="kode_toko" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-mono text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
+            <input id="nama_toko" required placeholder="Nama toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Pilih DJO Toko *</label>
+            <select id="kode_djo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
+            <select id="tier_harga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="ritel">ritel</option>
+              <option value="grosir">grosir</option>
+              <option value="star_outlet">star_outlet</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jadwal Hari (pisah koma)</label>
+            <input id="jadwal_hari" placeholder="Senin, Kamis" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS</label>
+            <input id="lat" type="number" step="any" placeholder="-3.80..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS</label>
+            <input id="lng" type="number" step="any" placeholder="114.77..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Limit Kredit (Rp)</label>
+            <input id="limit_kredit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Alamat</label>
+            <input id="alamat" placeholder="Alamat lengkap toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="flex items-end gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 pb-2">
+              <input id="izinkan_kredit" type="checkbox" class="rounded border-slate-300" />
+              Izinkan Kredit
+            </label>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex gap-2 pt-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+              Simpan Toko
+            </button>
+            <button type="button" id="btnResetOutlet" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium hover:bg-slate-50 cursor-pointer">
+              Reset Form
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold">Daftar Toko / Outlet per DJO</h3>
+          <select id="filterOutletDjo" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="">Semua DJO</option>
+          </select>
+        </div>
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-3">Kode</th>
+              <th class="py-2 pr-3">Nama Toko</th>
+              <th class="py-2 pr-3">DJO</th>
+              <th class="py-2 pr-3">Tier</th>
+              <th class="py-2 pr-3">GPS</th>
+              <th class="py-2">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyOutlets" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB PRODUK -->
     <section id="tab-products" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h2 class="text-base font-bold mb-4">Form Master Produk (Harga per Bungkus)</h2>
@@ -194,88 +312,31 @@
       </div>
     </section>
 
-    <!-- TAB 2: TOKO / OUTLET -->
-    <section id="tab-outlets" class="tab-panel hidden space-y-4">
+    <!-- TAB PIUTANG TOKO -->
+    <section id="tab-piutang" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-base font-bold mb-4">Form Master Toko / Outlet</h2>
-        <form id="formOutlet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input type="hidden" id="outlet_id" />
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kode Toko (Otomatis)</label>
-            <input id="kode_toko" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-mono text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
-            <input id="nama_toko" required placeholder="Nama toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
-            <select id="tier_harga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="ritel">ritel</option>
-              <option value="grosir">grosir</option>
-              <option value="star_outlet">star_outlet</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO Utama</label>
-            <input id="kode_djo" placeholder="DJO-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Jadwal Hari (pisah koma)</label>
-            <input id="jadwal_hari" placeholder="Senin, Kamis" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS</label>
-            <input id="lat" type="number" step="any" placeholder="-3.80..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS</label>
-            <input id="lng" type="number" step="any" placeholder="114.77..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Limit Kredit (Rp)</label>
-            <input id="limit_kredit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-3">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Alamat</label>
-            <input id="alamat" placeholder="Alamat lengkap toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div class="flex items-end gap-2">
-            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 pb-2">
-              <input id="izinkan_kredit" type="checkbox" class="rounded border-slate-300" />
-              Izinkan Kredit
-            </label>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-4 flex gap-2 pt-2">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
-              Simpan Toko
-            </button>
-            <button type="button" id="btnResetOutlet" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium hover:bg-slate-50 cursor-pointer">
-              Reset Form
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
-        <h3 class="text-sm font-bold mb-3">Daftar Toko / Outlet</h3>
-        <table class="w-full text-left text-xs sm:text-sm border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-2 pr-3">Kode</th>
-              <th class="py-2 pr-3">Nama Toko</th>
-              <th class="py-2 pr-3">Tier</th>
-              <th class="py-2 pr-3">DJO / Hari</th>
-              <th class="py-2 pr-3">GPS</th>
-              <th class="py-2">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyOutlets" class="divide-y divide-slate-100"></tbody>
-        </table>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold">Rekap Piutang Aktif Toko (Kredit Penuh)</h2>
+          <div id="totalPiutangBadge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">Total: Rp 0</div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3">Kode</th>
+                <th class="py-2 pr-3">Nama Toko</th>
+                <th class="py-2 pr-3">Tier</th>
+                <th class="py-2 pr-3">Limit Kredit</th>
+                <th class="py-2">Sisa Piutang Aktif</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDebts" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: KENDARAAN, SERVIS & SURAT-MENYURAT -->
+    <!-- TAB KENDARAAN, SERVIS & SURAT-MENYURAT -->
     <section id="tab-vehicles" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h2 class="text-base font-bold mb-4">Form Master Kendaraan, Jadwal Servis & Surat-Menyurat</h2>
@@ -360,7 +421,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: USERS -->
+    <!-- TAB USERS -->
     <section id="tab-users" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h2 class="text-base font-bold mb-4">Form Master Pengguna (Admin / Sales)</h2>
@@ -429,7 +490,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: ALASAN TIDAK BELI & KATEGORI BIAYA -->
+    <!-- TAB ALASAN TIDAK BELI & KATEGORI BIAYA -->
     <section id="tab-refs" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-base font-bold">Alasan Tidak Beli (EC)</h2>
@@ -687,6 +748,64 @@
         showNotif("Monitoring error: " + e.message, "error");
       }
 
+      const djos = await MasterHelper.getDjos();
+      const outlets = await MasterHelper.getOutlets();
+
+      // Isi dropdown DJO pada Form Toko & Filter Toko
+      const prevKodeDjo = document.getElementById("kode_djo").value;
+      const djoOptionsHtml = djos
+        .filter((d) => d.status_aktif === "aktif" || d.kode_djo === prevKodeDjo)
+        .map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`)
+        .join("");
+
+      document.getElementById("kode_djo").innerHTML =
+        djoOptionsHtml || `<option value="">-- Buat DJO di tab Master DJO dulu --</option>`;
+      if (prevKodeDjo) document.getElementById("kode_djo").value = prevKodeDjo;
+
+      const prevFilterDjo = document.getElementById("filterOutletDjo").value;
+      document.getElementById("filterOutletDjo").innerHTML =
+        `<option value="">Semua DJO</option>` +
+        djos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("");
+      document.getElementById("filterOutletDjo").value = prevFilterDjo;
+
+      // Render tabel DJO
+      document.getElementById("tbodyDjos").innerHTML = djos.map((d) => {
+        const countToko = outlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(d.kode_djo || "").toUpperCase()).length;
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-mono font-bold text-xs">${d.kode_djo}</td>
+            <td class="py-2 pr-3 font-medium">${d.nama_djo}</td>
+            <td class="py-2 pr-3">${d.wilayah || "-"}</td>
+            <td class="py-2 pr-3 font-semibold text-blue-700">${countToko} toko</td>
+            <td class="py-2 pr-3">${d.status_aktif}</td>
+            <td class="py-2 space-x-2">
+              <button onclick="editDjo(${d.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
+              <button onclick="removeDjo(${d.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada data DJO</td></tr>`;
+
+      // Render tabel Toko (terfilter DJO jika dipilih)
+      const activeFilterDjo = document.getElementById("filterOutletDjo").value;
+      const filteredOutlets = activeFilterDjo
+        ? outlets.filter((o) => String(o.kode_djo || "").toUpperCase() === activeFilterDjo.toUpperCase())
+        : outlets;
+
+      document.getElementById("tbodyOutlets").innerHTML = filteredOutlets.map((o) => `
+        <tr>
+          <td class="py-2 pr-3 font-mono text-xs">${o.kode_toko}</td>
+          <td class="py-2 pr-3 font-medium">${o.nama_toko}</td>
+          <td class="py-2 pr-3 font-semibold text-blue-700">${o.kode_djo || "-"}</td>
+          <td class="py-2 pr-3">${o.tier_harga}</td>
+          <td class="py-2 pr-3 text-xs">${o.koordinat_gps?.lat ?? "-"}, ${o.koordinat_gps?.lng ?? "-"}</td>
+          <td class="py-2 space-x-2">
+            <button onclick="editOutlet(${o.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="removeOutlet(${o.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada data toko</td></tr>`;
+
       const prods = await MasterHelper.getProducts();
       document.getElementById("tbodyProducts").innerHTML = prods.map((p) => `
         <tr>
@@ -702,21 +821,6 @@
           </td>
         </tr>
       `).join("") || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Belum ada data produk</td></tr>`;
-
-      const outlets = await MasterHelper.getOutlets();
-      document.getElementById("tbodyOutlets").innerHTML = outlets.map((o) => `
-        <tr>
-          <td class="py-2 pr-3 font-mono text-xs">${o.kode_toko}</td>
-          <td class="py-2 pr-3 font-medium">${o.nama_toko}</td>
-          <td class="py-2 pr-3">${o.tier_harga}</td>
-          <td class="py-2 pr-3">${o.kode_djo || "-"} (${(o.jadwal_hari || []).join(", ") || "-"})</td>
-          <td class="py-2 pr-3 text-xs">${o.koordinat_gps?.lat ?? "-"}, ${o.koordinat_gps?.lng ?? "-"}</td>
-          <td class="py-2 space-x-2">
-            <button onclick="editOutlet(${o.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
-            <button onclick="removeOutlet(${o.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada data toko</td></tr>`;
 
       const vehs = await MasterHelper.getVehicles();
       document.getElementById("tbodyVehicles").innerHTML = vehs.map((v) => {
@@ -786,7 +890,39 @@
     }
 
     document.getElementById("btnFilterShift").addEventListener("click", renderMonitoringAndDebts);
+    document.getElementById("filterOutletDjo").addEventListener("change", renderAll);
     document.getElementById("usr_role").addEventListener("change", refreshAutoCodes);
+
+    // DJO handlers
+    window.editDjo = async (id) => {
+      const d = await db.djo_masters.get(Number(id));
+      if (!d) return;
+      document.getElementById("djo_id").value = d.id;
+      document.getElementById("djo_kode_input").value = d.kode_djo;
+      document.getElementById("djo_nama").value = d.nama_djo;
+      document.getElementById("djo_wilayah").value = d.wilayah || "";
+      document.getElementById("djo_status").value = d.status_aktif || "aktif";
+    };
+    window.removeDjo = async (id) => { await MasterHelper.deleteDjo(id); showNotif("DJO dihapus."); renderAll(); };
+    document.getElementById("btnResetDjo").addEventListener("click", () => {
+      document.getElementById("formDjo").reset();
+      document.getElementById("djo_id").value = "";
+    });
+    document.getElementById("formDjo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await MasterHelper.saveDjo({
+          kode_djo: document.getElementById("djo_kode_input").value,
+          nama_djo: document.getElementById("djo_nama").value,
+          wilayah: document.getElementById("djo_wilayah").value,
+          status_aktif: document.getElementById("djo_status").value
+        }, document.getElementById("djo_id").value || null);
+        document.getElementById("formDjo").reset();
+        document.getElementById("djo_id").value = "";
+        showNotif("Data DJO tersimpan.");
+        renderAll();
+      } catch (err) { showNotif(err.message, "error"); }
+    });
 
     // Product handlers
     window.editProduct = async (id) => {
@@ -839,8 +975,14 @@
       document.getElementById("outlet_id").value = o.id;
       document.getElementById("kode_toko").value = o.kode_toko;
       document.getElementById("nama_toko").value = o.nama_toko;
-      document.getElementById("tier_harga").value = o.tier_harga || "ritel";
+      if (o.kode_djo && !Array.from(document.getElementById("kode_djo").options).some((opt) => opt.value === o.kode_djo)) {
+        const extraOpt = document.createElement("option");
+        extraOpt.value = o.kode_djo;
+        extraOpt.textContent = o.kode_djo;
+        document.getElementById("kode_djo").appendChild(extraOpt);
+      }
       document.getElementById("kode_djo").value = o.kode_djo || "";
+      document.getElementById("tier_harga").value = o.tier_harga || "ritel";
       document.getElementById("jadwal_hari").value = (o.jadwal_hari || []).join(", ");
       document.getElementById("lat").value = o.koordinat_gps?.lat ?? "";
       document.getElementById("lng").value = o.koordinat_gps?.lng ?? "";
@@ -860,8 +1002,8 @@
         await MasterHelper.saveOutlet({
           kode_toko: document.getElementById("kode_toko").value,
           nama_toko: document.getElementById("nama_toko").value,
-          tier_harga: document.getElementById("tier_harga").value,
           kode_djo: document.getElementById("kode_djo").value,
+          tier_harga: document.getElementById("tier_harga").value,
           jadwal_hari: document.getElementById("jadwal_hari").value,
           lat: document.getElementById("lat").value,
           lng: document.getElementById("lng").value,
