@@ -4,22 +4,54 @@
 
 const db = new Dexie("SimpatikSFA_DB");
 
-// Versi 1: Master Data + Operasional Lapangan + Retur + Piutang + Armada
+// Versi 1: Skema awal
 db.version(1).stores({
-  // Master Data
   users: "++id, kode_user, nama, username, role, kode_rute, kendaraan_id, status_aktif",
   products: "++id, sku_kode, nama_produk, kategori_lini, status_aktif",
   outlets: "++id, kode_toko, nama_toko, kode_djo, sales_id, tier_harga, status_toko",
   vehicles: "++id, kode_kendaraan, plat_nomor, sales_id, status_aktif",
   no_order_reasons: "++id, kode_alasan, dihitung_kunjungan_valid, status_aktif",
   expense_categories: "++id, kode_biaya, status_aktif",
-
-  // Operasional Harian & Rute (DJO)
   djo_shifts: "++id, kode_djo, tanggal, sales_id, asisten_nama, vehicle_id, status_shift, synced",
   visits: "++id, shift_id, tanggal, kode_djo, outlet_id, sales_id, status_kunjungan, reason_id, is_rescheduled, synced",
   transactions: "++id, no_nota, shift_id, visit_id, tanggal, outlet_id, sales_id, metode_bayar, status_bayar, synced",
   returns: "++id, no_retur, shift_id, visit_id, tanggal, outlet_id, sales_id, tipe_selisih, synced",
   debt_payments: "++id, no_bayar, transaction_id, outlet_id, sales_id, tanggal, metode_terima, synced",
+  vehicle_stock_movements: "++id, shift_id, tanggal, vehicle_id, product_id, jenis_mutasi, synced",
+  expenses: "++id, shift_id, tanggal, sales_id, category_id, metode_bayar, synced"
+});
+
+// Versi 2: Indeks shift_id pada debt_payments
+db.version(2).stores({
+  users: "++id, kode_user, nama, username, role, kode_rute, kendaraan_id, status_aktif",
+  products: "++id, sku_kode, nama_produk, kategori_lini, status_aktif",
+  outlets: "++id, kode_toko, nama_toko, kode_djo, sales_id, tier_harga, status_toko",
+  vehicles: "++id, kode_kendaraan, plat_nomor, sales_id, status_aktif",
+  no_order_reasons: "++id, kode_alasan, dihitung_kunjungan_valid, status_aktif",
+  expense_categories: "++id, kode_biaya, status_aktif",
+  djo_shifts: "++id, kode_djo, tanggal, sales_id, asisten_nama, vehicle_id, status_shift, synced",
+  visits: "++id, shift_id, tanggal, kode_djo, outlet_id, sales_id, status_kunjungan, reason_id, is_rescheduled, synced",
+  transactions: "++id, no_nota, shift_id, visit_id, tanggal, outlet_id, sales_id, metode_bayar, status_bayar, synced",
+  returns: "++id, no_retur, shift_id, visit_id, tanggal, outlet_id, sales_id, tipe_selisih, synced",
+  debt_payments: "++id, no_bayar, shift_id, transaction_id, outlet_id, sales_id, tanggal, metode_terima, synced",
+  vehicle_stock_movements: "++id, shift_id, tanggal, vehicle_id, product_id, jenis_mutasi, synced",
+  expenses: "++id, shift_id, tanggal, sales_id, category_id, metode_bayar, synced"
+});
+
+// Versi 3: Menambahkan tabel djo_masters untuk manajemen DJO terpusat
+db.version(3).stores({
+  users: "++id, kode_user, nama, username, role, kode_rute, kendaraan_id, status_aktif",
+  products: "++id, sku_kode, nama_produk, kategori_lini, status_aktif",
+  outlets: "++id, kode_toko, nama_toko, kode_djo, sales_id, tier_harga, status_toko",
+  vehicles: "++id, kode_kendaraan, plat_nomor, sales_id, status_aktif",
+  djo_masters: "++id, kode_djo, nama_djo, wilayah, status_aktif",
+  no_order_reasons: "++id, kode_alasan, dihitung_kunjungan_valid, status_aktif",
+  expense_categories: "++id, kode_biaya, status_aktif",
+  djo_shifts: "++id, kode_djo, tanggal, sales_id, asisten_nama, vehicle_id, status_shift, synced",
+  visits: "++id, shift_id, tanggal, kode_djo, outlet_id, sales_id, status_kunjungan, reason_id, is_rescheduled, synced",
+  transactions: "++id, no_nota, shift_id, visit_id, tanggal, outlet_id, sales_id, metode_bayar, status_bayar, synced",
+  returns: "++id, no_retur, shift_id, visit_id, tanggal, outlet_id, sales_id, tipe_selisih, synced",
+  debt_payments: "++id, no_bayar, shift_id, transaction_id, outlet_id, sales_id, tanggal, metode_terima, synced",
   vehicle_stock_movements: "++id, shift_id, tanggal, vehicle_id, product_id, jenis_mutasi, synced",
   expenses: "++id, shift_id, tanggal, sales_id, category_id, metode_bayar, synced"
 });
@@ -31,10 +63,6 @@ db.version(1).stores({
 // 1 Karton = 4 Bal      = 80 Slop = 800 Bungkus
 // =====================================================================
 const UnitConverter = {
-  /**
-   * Mengubah input satuan besar & kecil menjadi total satuan terkecil (bungkus).
-   * Default: 1 Karton = 4 Bal, 1 Bal = 20 Slop, 1 Slop = 10 Bungkus.
-   */
   toBungkus({ karton = 0, bal = 0, slop = 0, bungkus = 0 }, product = {}) {
     const isiPerSlop = Number(product.isi_per_slop ?? 10);
     const slopPerBal = Number(product.slop_per_bal ?? 20);
@@ -52,9 +80,6 @@ const UnitConverter = {
     );
   },
 
-  /**
-   * Memecah total bungkus menjadi rincian { karton, bal, slop, bungkus }
-   */
   fromBungkus(totalBungkus = 0, product = {}) {
     const isiPerSlop = Number(product.isi_per_slop ?? 10);
     const slopPerBal = Number(product.slop_per_bal ?? 20);
@@ -86,9 +111,6 @@ const UnitConverter = {
     };
   },
 
-  /**
-   * Format teks ringkas untuk tampilan UI/laporan, misal: "1 Karton, 2 Bal, 5 Slop"
-   */
   formatLabel(totalBungkus = 0, product = {}) {
     const p = this.fromBungkus(totalBungkus, product);
     const parts = [];
@@ -104,9 +126,6 @@ const UnitConverter = {
 // KALKULASI HARGA TIER & SELISIH RETUR
 // =====================================================================
 const PricingHelper = {
-  /**
-   * Mengambil harga per bungkus berdasarkan tier toko ('ritel' | 'grosir' | 'star_outlet')
-   */
   getHargaPerBungkus(product, tierHarga = "ritel") {
     switch (tierHarga) {
       case "grosir":
@@ -119,12 +138,6 @@ const PricingHelper = {
     }
   },
 
-  /**
-   * Menghitung nilai retur, nilai barang pengganti, dan selisihnya:
-   * - selisih > 0  : harus dibayar toko ('bayar_toko')
-   * - selisih < 0  : harus diganti sales ('ganti_sales')
-   * - selisih === 0: impas ('impas')
-   */
   hitungSelisihRetur(nilaiRetur = 0, nilaiPengganti = 0) {
     const retur = Number(nilaiRetur || 0);
     const ganti = Number(nilaiPengganti || 0);
@@ -150,7 +163,7 @@ const PricingHelper = {
 const SeedHelper = {
   defaultUsers: [
     {
-      kode_user: "USR-ADMIN-01",
+      kode_user: "USR-ADM-001",
       nama: "Admin Operasional",
       username: "admin",
       pin_atau_pass: "1234",
@@ -160,7 +173,7 @@ const SeedHelper = {
       status_aktif: "aktif"
     },
     {
-      kode_user: "USR-SALES-01",
+      kode_user: "USR-SLS-001",
       nama: "Sales Lapangan 01",
       username: "sales1",
       pin_atau_pass: "1234",
@@ -173,7 +186,7 @@ const SeedHelper = {
 
   defaultVehicles: [
     {
-      kode_kendaraan: "VEH-01",
+      kode_kendaraan: "KND-001",
       plat_nomor: "DA 0000 XX",
       nama_kendaraan: "Unit Operasional 01",
       sales_id: 2,
@@ -188,6 +201,23 @@ const SeedHelper = {
       kir_berlaku_sampai: "",
       asuransi_berlaku_sampai: "",
       catatan_dokumen: "",
+      status_aktif: "aktif"
+    }
+  ],
+
+  defaultDjos: [
+    {
+      kode_djo: "DJO-01",
+      nama_djo: "DJO 01 — Rute Dalam Kota",
+      wilayah: "Pasar & Pusat Kota",
+      jadwal_hari: ["Senin", "Kamis"],
+      status_aktif: "aktif"
+    },
+    {
+      kode_djo: "DJO-02",
+      nama_djo: "DJO 02 — Rute Kecamatan",
+      wilayah: "Jalur Kecamatan & Lintas",
+      jadwal_hari: ["Selasa", "Jumat"],
       status_aktif: "aktif"
     }
   ],
@@ -239,15 +269,12 @@ const SeedHelper = {
     { kode_biaya: "LAINNYA", nama_biaya: "Biaya Operasional Lainnya", status_aktif: "aktif" }
   ],
 
-  /**
-   * Mengisi data awal secara aman (idempoten): hanya menambah record
-   * yang belum ada berdasarkan kode uniknya.
-   */
   async seedDefaults() {
     await db.transaction(
       "rw",
       db.users,
       db.vehicles,
+      db.djo_masters,
       db.no_order_reasons,
       db.expense_categories,
       async () => {
@@ -259,6 +286,11 @@ const SeedHelper = {
         for (const v of this.defaultVehicles) {
           const exists = await db.vehicles.where("kode_kendaraan").equals(v.kode_kendaraan).first();
           if (!exists) await db.vehicles.add(v);
+        }
+
+        for (const d of this.defaultDjos) {
+          const exists = await db.djo_masters.where("kode_djo").equals(d.kode_djo).first();
+          if (!exists) await db.djo_masters.add(d);
         }
 
         for (const r of this.defaultNoOrderReasons) {
@@ -275,7 +307,6 @@ const SeedHelper = {
   }
 };
 
-// Otomatis jalankan seed saat database pertama kali dibuat
 db.on("populate", async () => {
   await SeedHelper.seedDefaults();
 });
@@ -284,20 +315,3 @@ window.db = db;
 window.UnitConverter = UnitConverter;
 window.PricingHelper = PricingHelper;
 window.SeedHelper = SeedHelper;
-
-// Versi 2: Menambahkan indeks shift_id pada debt_payments untuk audit shift
-db.version(2).stores({
-  users: "++id, kode_user, nama, username, role, kode_rute, kendaraan_id, status_aktif",
-  products: "++id, sku_kode, nama_produk, kategori_lini, status_aktif",
-  outlets: "++id, kode_toko, nama_toko, kode_djo, sales_id, tier_harga, status_toko",
-  vehicles: "++id, kode_kendaraan, plat_nomor, sales_id, status_aktif",
-  no_order_reasons: "++id, kode_alasan, dihitung_kunjungan_valid, status_aktif",
-  expense_categories: "++id, kode_biaya, status_aktif",
-  djo_shifts: "++id, kode_djo, tanggal, sales_id, asisten_nama, vehicle_id, status_shift, synced",
-  visits: "++id, shift_id, tanggal, kode_djo, outlet_id, sales_id, status_kunjungan, reason_id, is_rescheduled, synced",
-  transactions: "++id, no_nota, shift_id, visit_id, tanggal, outlet_id, sales_id, metode_bayar, status_bayar, synced",
-  returns: "++id, no_retur, shift_id, visit_id, tanggal, outlet_id, sales_id, tipe_selisih, synced",
-  debt_payments: "++id, no_bayar, shift_id, transaction_id, outlet_id, sales_id, tanggal, metode_terima, synced",
-  vehicle_stock_movements: "++id, shift_id, tanggal, vehicle_id, product_id, jenis_mutasi, synced",
-  expenses: "++id, shift_id, tanggal, sales_id, category_id, metode_bayar, synced"
-});
