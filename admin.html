@@ -66,8 +66,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold">Pemantauan Shift DJO, EC, Cost Ratio & Pindah Jadwal</h2>
-            <p class="text-xs text-slate-500">Pilih salah satu sesi DJO untuk melihat audit detail atau ekspor ke Excel.</p>
+            <h2 class="text-base font-bold">Pemantauan Shift DJO, EC, Uang Jalan, Cost Ratio & Pindah Jadwal</h2>
+            <p class="text-xs text-slate-500">Pilih salah satu sesi DJO untuk melihat audit detail, ekspor Excel, atau menghapus laporan.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <input id="filterTanggal" type="date" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
@@ -490,11 +490,12 @@
       </div>
     </section>
 
-    <!-- TAB ALASAN TIDAK BELI & KATEGORI BIAYA -->
+    <!-- TAB ALASAN TIDAK BELI & KATEGORI BIAYA (DENGAN EDIT & HAPUS) -->
     <section id="tab-refs" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-base font-bold">Alasan Tidak Beli (EC)</h2>
         <form id="formReason" class="space-y-3">
+          <input type="hidden" id="reason_id" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="kode_alasan" required placeholder="KODE_ALASAN" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="label_alasan" required placeholder="Label alasan di lapangan" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
@@ -503,9 +504,12 @@
             <input id="dihitung_kunjungan_valid" type="checkbox" checked class="rounded border-slate-300" />
             Dihitung sebagai kunjungan valid (EC)
           </label>
-          <div>
+          <div class="flex gap-2">
             <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
-              Tambah Alasan
+              Simpan Alasan
+            </button>
+            <button type="button" id="btnResetReason" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
+              Reset
             </button>
           </div>
         </form>
@@ -515,13 +519,17 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-base font-bold">Kategori Biaya Operasional</h2>
         <form id="formExpenseCat" class="space-y-3">
+          <input type="hidden" id="exp_cat_id" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="kode_biaya" required placeholder="KODE_BIAYA" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="nama_biaya" required placeholder="Nama kategori biaya" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
-          <div>
+          <div class="flex gap-2">
             <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
-              Tambah Kategori Biaya
+              Simpan Kategori Biaya
+            </button>
+            <button type="button" id="btnResetExpenseCat" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
+              Reset
             </button>
           </div>
         </form>
@@ -608,9 +616,14 @@
               <h3 class="text-base font-bold text-slate-900">Audit DJO ${audit.shift.kode_djo} — ${audit.shift.tanggal}</h3>
               <p class="text-xs text-slate-500">Sales: ${audit.salesName} | Asisten: ${audit.shift.asisten_nama || "-"} | Mobil: ${audit.vehicleLabel} | Jarak: ${audit.jarakKm ?? "-"} km</p>
             </div>
-            <button onclick="exportShiftExcel(${audit.shift.id})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
-              Ekspor Excel (.xlsx)
-            </button>
+            <div class="flex gap-2">
+              <button onclick="exportShiftExcel(${audit.shift.id})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                Ekspor Excel (.xlsx)
+              </button>
+              <button onclick="removeShiftReport(${audit.shift.id})" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+                Hapus Laporan
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
@@ -630,9 +643,9 @@
               <div class="text-xs text-slate-600">Transfer: ${fmtRp(f.totalTransfer)}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-xs text-slate-500">Kredit Baru & Selisih Retur</div>
-              <div class="font-bold text-base">${fmtRp(f.omzetKredit)}</div>
-              <div class="text-xs text-slate-600">Ganti sales: ${fmtRp(f.returGantiSales)}</div>
+              <div class="text-xs text-slate-500">Uang Jalan & Potong Kas</div>
+              <div class="font-bold text-base">Sisa ${fmtRp(f.sisaUangJalan)}</div>
+              <div class="text-xs text-slate-600">Terpakai UJ: ${fmtRp(f.totalDariUangJalan)} | Potong kas: ${fmtRp(f.totalPotongKasPenjualan)}</div>
             </div>
           </div>
 
@@ -702,6 +715,19 @@
       }
     };
 
+    window.removeShiftReport = async (shiftId) => {
+      try {
+        await AdminApp.deleteShiftReport(shiftId);
+        const detailBox = document.getElementById("shiftAuditDetail");
+        detailBox.classList.add("hidden");
+        detailBox.innerHTML = "";
+        showNotif("Laporan shift beserta data operasional terkait berhasil dihapus.");
+        await renderMonitoringAndDebts();
+      } catch (err) {
+        showNotif(err.message, "error");
+      }
+    };
+
     async function renderMonitoringAndDebts() {
       const shifts = await AdminApp.getFilteredShifts({
         tanggal: document.getElementById("filterTanggal").value,
@@ -721,6 +747,7 @@
             <td class="py-2 space-x-2">
               <button onclick="inspectShift(${s.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Detail Audit</button>
               <button onclick="exportShiftExcel(${s.id})" class="text-emerald-600 hover:underline text-xs font-semibold cursor-pointer">Excel</button>
+              <button onclick="removeShiftReport(${s.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
             </td>
           </tr>
         `;
@@ -751,7 +778,6 @@
       const djos = await MasterHelper.getDjos();
       const outlets = await MasterHelper.getOutlets();
 
-      // Isi dropdown DJO pada Form Toko & Filter Toko
       const prevKodeDjo = document.getElementById("kode_djo").value;
       const djoOptionsHtml = djos
         .filter((d) => d.status_aktif === "aktif" || d.kode_djo === prevKodeDjo)
@@ -768,7 +794,6 @@
         djos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("");
       document.getElementById("filterOutletDjo").value = prevFilterDjo;
 
-      // Render tabel DJO
       document.getElementById("tbodyDjos").innerHTML = djos.map((d) => {
         const countToko = outlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(d.kode_djo || "").toUpperCase()).length;
         return `
@@ -786,7 +811,6 @@
         `;
       }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">Belum ada data DJO</td></tr>`;
 
-      // Render tabel Toko (terfilter DJO jika dipilih)
       const activeFilterDjo = document.getElementById("filterOutletDjo").value;
       const filteredOutlets = activeFilterDjo
         ? outlets.filter((o) => String(o.kode_djo || "").toUpperCase() === activeFilterDjo.toUpperCase())
@@ -871,20 +895,30 @@
           <div>
             <span class="font-medium">${r.label_alasan}</span>
             <span class="text-xs text-slate-400 ml-1">(${r.kode_alasan})</span>
+            <span class="text-xs px-2 py-0.5 rounded ml-1 ${r.dihitung_kunjungan_valid ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"}">
+              ${r.dihitung_kunjungan_valid ? "Valid EC" : "Non-EC"}
+            </span>
           </div>
-          <span class="text-xs px-2 py-0.5 rounded ${r.dihitung_kunjungan_valid ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"}">
-            ${r.dihitung_kunjungan_valid ? "Valid EC" : "Non-EC"}
-          </span>
+          <div class="space-x-2 shrink-0">
+            <button onclick="editReason(${r.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="removeReason(${r.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
+          </div>
         </li>
-      `).join("");
+      `).join("") || `<li class="py-3 text-center text-slate-400">Belum ada alasan tidak beli</li>`;
 
       const cats = await MasterHelper.getExpenseCategories();
       document.getElementById("listExpenseCats").innerHTML = cats.map((c) => `
         <li class="py-2 flex items-center justify-between gap-2">
-          <span class="font-medium">${c.nama_biaya}</span>
-          <span class="text-xs font-mono text-slate-500">${c.kode_biaya}</span>
+          <div>
+            <span class="font-medium">${c.nama_biaya}</span>
+            <span class="text-xs font-mono text-slate-500 ml-1">(${c.kode_biaya})</span>
+          </div>
+          <div class="space-x-2 shrink-0">
+            <button onclick="editExpenseCat(${c.id})" class="text-blue-600 hover:underline text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="removeExpenseCat(${c.id})" class="text-red-600 hover:underline text-xs font-semibold cursor-pointer">Hapus</button>
+          </div>
         </li>
-      `).join("");
+      `).join("") || `<li class="py-3 text-center text-slate-400">Belum ada kategori biaya</li>`;
 
       await refreshAutoCodes();
     }
@@ -1104,6 +1138,28 @@
       } catch (err) { showNotif(err.message, "error"); }
     });
 
+    // Reason handlers (Edit & Hapus)
+    window.editReason = async (id) => {
+      const r = await db.no_order_reasons.get(Number(id));
+      if (!r) return;
+      document.getElementById("reason_id").value = r.id;
+      document.getElementById("kode_alasan").value = r.kode_alasan;
+      document.getElementById("label_alasan").value = r.label_alasan;
+      document.getElementById("dihitung_kunjungan_valid").checked = Boolean(r.dihitung_kunjungan_valid);
+    };
+    window.removeReason = async (id) => {
+      await MasterHelper.deleteNoOrderReason(id);
+      if (Number(document.getElementById("reason_id").value) === Number(id)) {
+        document.getElementById("formReason").reset();
+        document.getElementById("reason_id").value = "";
+      }
+      showNotif("Alasan tidak beli dihapus.");
+      renderAll();
+    };
+    document.getElementById("btnResetReason").addEventListener("click", () => {
+      document.getElementById("formReason").reset();
+      document.getElementById("reason_id").value = "";
+    });
     document.getElementById("formReason").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
@@ -1111,22 +1167,45 @@
           kode_alasan: document.getElementById("kode_alasan").value,
           label_alasan: document.getElementById("label_alasan").value,
           dihitung_kunjungan_valid: document.getElementById("dihitung_kunjungan_valid").checked
-        });
+        }, document.getElementById("reason_id").value || null);
         document.getElementById("formReason").reset();
-        showNotif("Alasan tidak beli ditambahkan.");
+        document.getElementById("reason_id").value = "";
+        showNotif("Alasan tidak beli tersimpan.");
         renderAll();
       } catch (err) { showNotif(err.message, "error"); }
     });
 
+    // Expense Category handlers (Edit & Hapus)
+    window.editExpenseCat = async (id) => {
+      const c = await db.expense_categories.get(Number(id));
+      if (!c) return;
+      document.getElementById("exp_cat_id").value = c.id;
+      document.getElementById("kode_biaya").value = c.kode_biaya;
+      document.getElementById("nama_biaya").value = c.nama_biaya;
+    };
+    window.removeExpenseCat = async (id) => {
+      await MasterHelper.deleteExpenseCategory(id);
+      if (Number(document.getElementById("exp_cat_id").value) === Number(id)) {
+        document.getElementById("formExpenseCat").reset();
+        document.getElementById("exp_cat_id").value = "";
+      }
+      showNotif("Kategori biaya dihapus.");
+      renderAll();
+    };
+    document.getElementById("btnResetExpenseCat").addEventListener("click", () => {
+      document.getElementById("formExpenseCat").reset();
+      document.getElementById("exp_cat_id").value = "";
+    });
     document.getElementById("formExpenseCat").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
         await MasterHelper.saveExpenseCategory({
           kode_biaya: document.getElementById("kode_biaya").value,
           nama_biaya: document.getElementById("nama_biaya").value
-        });
+        }, document.getElementById("exp_cat_id").value || null);
         document.getElementById("formExpenseCat").reset();
-        showNotif("Kategori biaya ditambahkan.");
+        document.getElementById("exp_cat_id").value = "";
+        showNotif("Kategori biaya tersimpan.");
         renderAll();
       } catch (err) { showNotif(err.message, "error"); }
     });
