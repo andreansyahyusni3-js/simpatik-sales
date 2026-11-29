@@ -229,34 +229,71 @@ const SalesApp = {
     });
   },
 
+  /**
+   * Menyimpan transaksi multi-item dari keranjang:
+   * - Mendukung harga per bungkus yang diedit Sales
+   * - Mendukung diskon per bungkus (dikalikan qty bungkus & dipotong dari tagihan)
+   */
   async recordSale({ shift_id, outlet_id, sales_id, vehicle_id, kode_djo, tanggal, metode_bayar, items, catatan }) {
     const outlet = await db.outlets.get(Number(outlet_id));
     if (!outlet) throw new Error("Toko tidak ditemukan.");
     if (!Array.isArray(items) || items.length === 0) {
-      throw new Error("Minimal harus ada 1 item produk pada transaksi.");
+      throw new Error("Keranjang transaksi masih kosong. Tambahkan minimal 1 produk.");
     }
 
     const stockSummary = await this.getShiftStockSummary(shift_id);
     const preparedItems = [];
+    const requestedQtyPerProduct = new Map();
+
+    let totalKotor = 0;
+    let totalDiskon = 0;
     let totalTagihan = 0;
 
     for (const raw of items) {
       const prod = await db.products.get(Number(raw.product_id));
       if (!prod) throw new Error("Produk tidak ditemukan.");
-      const qtyBungkus = UnitConverter.toBungkus(raw.qtyObj, prod);
-      if (qtyBungkus <= 0) continue;
 
-      const stokItem = stockSummary.find((s) => Number(s.product.id) === Number(prod.id));
-      const sisaTersedia = stokItem ? stokItem.sisaBungkus : 0;
-      if (qtyBungkus > sisaTersedia) {
+      const qtyBungkus = UnitConverter.toBungkus(raw.qtyObj, prod);
+      if (qtyBungkus <= 0) {
+        throw new Error(`Jumlah bungkus untuk ${prod.nama_produk} harus lebih dari 0.`);
+      }
+
+      const hargaDefault = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
+      const hargaInput =
+        raw.harga_per_bungkus !== undefined && raw.harga_per_bungkus !== null && raw.harga_per_bungkus !== ""
+          ? Number(raw.harga_per_bungkus)
+          : hargaDefault;
+      if (Number.isNaN(hargaInput) || hargaInput < 0) {
+        throw new Error(`Harga per bungkus untuk ${prod.nama_produk} tidak boleh negatif.`);
+      }
+
+      const diskonPerBungkus = Math.max(0, Number(raw.diskon_per_bungkus || 0));
+      if (diskonPerBungkus > hargaInput) {
         throw new Error(
-          `Stok ${prod.nama_produk} tidak cukup (tersisa ${UnitConverter.formatLabel(sisaTersedia, prod)}).`
+          `Diskon per bungkus (${diskonPerBungkus}) untuk ${prod.nama_produk} melebihi harga per bungkus (${hargaInput}).`
         );
       }
 
-      const hargaPerBungkus = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
-      const subtotal = qtyBungkus * hargaPerBungkus;
-      totalTagihan += subtotal;
+      const prevReq = requestedQtyPerProduct.get(Number(prod.id)) || 0;
+      const totalReqProd = prevReq + qtyBungkus;
+      requestedQtyPerProduct.set(Number(prod.id), totalReqProd);
+
+      const stokItem = stockSummary.find((s) => Number(s.product.id) === Number(prod.id));
+      const sisaTersedia = stokItem ? stokItem.sisaBungkus : 0;
+      if (totalReqProd > sisaTersedia) {
+        throw new Error(
+          `Stok ${prod.nama_produk} tidak cukup (dibutuhkan ${totalReqProd} bks, tersisa ${UnitConverter.formatLabel(sisaTersedia, prod)}).`
+        );
+      }
+
+      const hargaEfektif = Math.max(0, hargaInput - diskonPerBungkus);
+      const subtotalKotor = qtyBungkus * hargaInput;
+      const subtotalDiskon = qtyBungkus * diskonPerBungkus;
+      const subtotalBersih = qtyBungkus * hargaEfektif;
+
+      totalKotor += subtotalKotor;
+      totalDiskon += subtotalDiskon;
+      totalTagihan += subtotalBersih;
 
       preparedItems.push({
         product_id: prod.id,
@@ -264,13 +301,19 @@ const SalesApp = {
         nama_produk: prod.nama_produk,
         qty_detail: UnitConverter.fromBungkus(qtyBungkus, prod),
         qty_bungkus: qtyBungkus,
-        harga_per_bungkus: hargaPerBungkus,
-        subtotal
+        label_qty: UnitConverter.formatLabel(qtyBungkus, prod),
+        harga_default: hargaDefault,
+        harga_per_bungkus: hargaInput,
+        diskon_per_bungkus: diskonPerBungkus,
+        harga_efektif: hargaEfektif,
+        subtotal_kotor: subtotalKotor,
+        subtotal_diskon: subtotalDiskon,
+        subtotal: subtotalBersih
       });
     }
 
     if (preparedItems.length === 0) {
-      throw new Error("Jumlah item penjualan (bungkus) harus lebih dari 0.");
+      throw new Error("Keranjang transaksi tidak memiliki item valid.");
     }
 
     const metode = ["cash", "transfer", "kredit"].includes(metode_bayar) ? metode_bayar : "cash";
@@ -315,6 +358,8 @@ const SalesApp = {
           tier_harga: outlet.tier_harga,
           sales_id: Number(sales_id),
           items: preparedItems,
+          total_kotor: totalKotor,
+          total_diskon: totalDiskon,
           total_tagihan: totalTagihan,
           metode_bayar: metode,
           status_bayar: metode === "kredit" ? "belum_lunas" : "lunas",
@@ -343,7 +388,7 @@ const SalesApp = {
           await db.outlets.update(Number(outlet_id), { sisa_piutang_aktif: piutangBaru });
         }
 
-        return txId;
+        return { id: txId, no_nota: noNota, total_tagihan: totalTagihan, total_diskon: totalDiskon };
       }
     );
   },
@@ -596,6 +641,7 @@ const SalesApp = {
       .filter((t) => t.metode_bayar === "kredit")
       .reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
     const totalOmzet = omzetCash + omzetTransfer + omzetKredit;
+    const totalDiskonTransaksi = txs.reduce((a, b) => a + Number(b.total_diskon || 0), 0);
 
     const pelunasanCash = debtPayments
       .filter((p) => p.metode_terima === "cash")
@@ -654,6 +700,7 @@ const SalesApp = {
         omzetTransfer,
         omzetKredit,
         totalOmzet,
+        totalDiskonTransaksi,
         pelunasanCash,
         pelunasanTransfer,
         returBayarTokoCash,
