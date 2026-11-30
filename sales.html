@@ -464,6 +464,15 @@
       <div id="stab-laporan" class="stab-panel hidden space-y-5">
         <div id="salesReportContainer" class="space-y-4"></div>
 
+        <!-- RINCIAN BARANG & HARGA PER TOKO -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Rincian Barang & Harga Per Toko</h3>
+            <p class="text-xs text-slate-500">Daftar lengkap barang yang diambil tiap toko beserta harga/bungkus, diskon, dan nominal pembayarannya.</p>
+          </div>
+          <div id="salesOutletDetailContainer" class="space-y-3"></div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
           <h3 class="text-base font-bold text-red-700 mb-2">Tutup Shift & Catat KM Akhir</h3>
           <form id="formCloseShift" class="flex flex-wrap items-end gap-3">
@@ -701,6 +710,83 @@
       `;
     }
 
+    function renderOutletTransactionDetails(txs) {
+      const container = document.getElementById("salesOutletDetailContainer");
+      if (!Array.isArray(txs) || txs.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">Belum ada transaksi penjualan toko pada shift ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = txs.map((tx) => {
+        const itemsHtml = (Array.isArray(tx.items) ? tx.items : []).map((it) => {
+          const prodObj = cachedProducts.find((p) => Number(p.id) === Number(it.product_id));
+          const labelQty = it.label_qty || formatBungkusKonversi(it.qty_bungkus, prodObj);
+          const hargaBks = Number(it.harga_per_bungkus || 0);
+          const diskonBks = Number(it.diskon_per_bungkus || 0);
+          const subtotalItem = Number(it.subtotal || 0);
+
+          return `
+            <tr class="border-t border-slate-100">
+              <td class="py-2 pr-3 font-medium text-slate-800">${it.nama_produk || "-"}</td>
+              <td class="py-2 pr-3 text-blue-700">${labelQty}</td>
+              <td class="py-2 pr-3">${fmtRp(hargaBks)}/bks</td>
+              <td class="py-2 pr-3 ${diskonBks > 0 ? "text-amber-700 font-semibold" : "text-slate-400"}">
+                ${diskonBks > 0 ? `-${fmtRp(diskonBks)}/bks` : "-"}
+              </td>
+              <td class="py-2 text-right font-bold text-slate-800">${fmtRp(subtotalItem)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const metodeBadge =
+          tx.metode_bayar === "kredit"
+            ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold uppercase">Kredit</span>`
+            : tx.metode_bayar === "transfer"
+              ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold uppercase">Transfer</span>`
+              : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold uppercase">Cash</span>`;
+
+        return `
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
+              <div>
+                <span class="text-sm font-bold text-slate-900">${tx.nama_toko || "Toko"}</span>
+                <span class="text-xs text-slate-500 ml-2">${tx.no_nota || ""} • Tier: ${(tx.tier_harga || "-").toUpperCase()}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                ${metodeBadge}
+                <span class="font-bold text-emerald-700">Total: ${fmtRp(tx.total_tagihan)}</span>
+              </div>
+            </div>
+
+            <div class="p-3 overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-500">
+                    <th class="pb-1.5 pr-3">Barang Diambil</th>
+                    <th class="pb-1.5 pr-3">Jumlah</th>
+                    <th class="pb-1.5 pr-3">Harga</th>
+                    <th class="pb-1.5 pr-3">Diskon</th>
+                    <th class="pb-1.5 text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${itemsHtml || `<tr><td colspan="5" class="py-2 text-slate-400">Tidak ada rincian item.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-slate-50 px-4 py-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <div>
+                Kotor: <strong>${fmtRp(tx.total_kotor)}</strong> • Diskon: <strong class="text-amber-700">-${fmtRp(tx.total_diskon)}</strong>
+                ${Number(tx.sisa_piutang || 0) > 0 ? ` • Piutang: <strong class="text-red-700">${fmtRp(tx.sisa_piutang)}</strong>` : ""}
+              </div>
+              ${tx.catatan ? `<div class="italic text-slate-500">Catatan: ${tx.catatan}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function refreshWorkspace() {
       cachedProducts = await db.products.where("status_aktif").equals("aktif").toArray();
       cachedOutlets = await db.outlets.toArray();
@@ -804,6 +890,8 @@
           </div>
         </div>
       `;
+
+      renderOutletTransactionDetails(rep.txs);
       document.getElementById("close_km_akhir").value = activeShift.km_awal || 0;
     }
 
