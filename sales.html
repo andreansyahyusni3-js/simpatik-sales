@@ -12,25 +12,59 @@
   <script src="js/sales-app.js"></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 pb-12">
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+  <!-- NAVBAR ATAS -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold text-slate-900">SIMPATIK SFA — Sales Lapangan</h1>
         <p id="salesInfo" class="text-xs text-slate-500">Memuat sesi...</p>
       </div>
-      <button id="btnLogout" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white cursor-pointer">
-        Keluar
-      </button>
+      <div class="flex items-center gap-2">
+        <span id="navShiftBadge" class="hidden px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200"></span>
+        <button id="btnLogout" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+          Keluar
+        </button>
+      </div>
     </div>
+
+    <!-- NAVIGASI BAR UTAMA SALES (SAAT SHIFT AKTIF) -->
+    <nav id="salesTopNav" class="hidden border-t border-slate-100 bg-slate-50/90">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
+        <button data-stab="kunjungan" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer">
+          Transaksi & Kunjungan
+        </button>
+        <button data-stab="tambah-toko" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+          + Tambah Toko (GPS)
+        </button>
+        <button data-stab="retur" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+          Retur Barang
+        </button>
+        <button data-stab="piutang" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+          Kredit, Uang Jalan & BBM
+        </button>
+        <button data-stab="stok" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+          Stok Mobil
+        </button>
+        <button data-stab="laporan" class="stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+          Laporan & Tutup Hari
+        </button>
+      </div>
+    </nav>
   </header>
 
   <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
     <div id="notifBox" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- PANEL 1: BUKA SHIFT AWAL -->
-    <section id="openShiftSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-      <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Pilih DJO & Uang Jalan)</h2>
-      <p class="text-xs text-slate-500 mb-4">Pilih DJO dari dropdown, nama asisten, mobil, KM awal, serta uang jalan operasional.</p>
+    <!-- PANEL 1: BUKA SHIFT AWAL (DENGAN ESTAFET UANG JALAN & STOK) -->
+    <section id="openShiftSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-base font-bold mb-1">Mulai Tugas Lapangan (Pilih DJO & Uang Jalan)</h2>
+        <p class="text-xs text-slate-500">Sisa uang jalan dan sisa stok kendaraan dari shift sebelumnya otomatis terbawa (estafet) jika tersedia.</p>
+      </div>
+
+      <div id="carryOverNotice" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
+        Memeriksa sisa uang jalan & stok estafet sebelumnya...
+      </div>
 
       <form id="formOpenShift" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
@@ -55,10 +89,14 @@
           <input id="shift_km_awal" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Uang Jalan Operasional (Rp)</label>
-          <input id="shift_uang_jalan" type="number" min="0" value="0" placeholder="Contoh: 150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tambahan Uang Jalan Hari Ini (Rp)</label>
+          <input id="shift_uang_jalan" type="number" min="0" value="0" placeholder="0 jika pakai estafet saja" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+        <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="chkIncludeCarryStock" type="checkbox" checked class="rounded border-slate-300" />
+            Bawa sisa stok kendaraan hari sebelumnya menjadi stok awal hari ini
+          </label>
           <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
             Mulai Operasional DJO
           </button>
@@ -68,6 +106,7 @@
 
     <!-- PANEL 2: WORKSPACE AKTIF SALES -->
     <section id="activeWorkspace" class="hidden space-y-5">
+      <!-- Info Shift & Kontrol Cepat -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
@@ -77,18 +116,18 @@
           <p class="text-xs text-slate-500 mt-1" id="lblShiftSub">-</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openQuickAddOutlet()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
-            + Tambah Toko (GPS)
-          </button>
           <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium cursor-pointer">
             <input id="chkSemuaToko" type="checkbox" class="rounded border-slate-300" />
-            Tampilkan Semua Toko (Luar DJO)
+            Semua Toko (Luar DJO)
           </label>
           <button id="btnTogglePindahJadwal" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">
-            Pindah Jadwal DJO / Toko
+            Pindah Jadwal
           </button>
         </div>
       </div>
+
+      <!-- WIDGET RINGKASAN HARI INI: BARANG KELUAR (OMZET BARANG), TARGET SALES & EC -->
+      <div id="salesSummaryWidgets" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
       <!-- Panel Pindah Jadwal -->
       <div id="panelPindahJadwal" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-4">
@@ -113,29 +152,7 @@
         </div>
       </div>
 
-      <!-- Navigasi Tab Operasional Sales -->
-      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-        <button data-stab="kunjungan" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white cursor-pointer">
-          Transaksi & Kunjungan
-        </button>
-        <button data-stab="tambah-toko" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-          + Tambah Toko (GPS)
-        </button>
-        <button data-stab="retur" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-          Retur Tukar Barang
-        </button>
-        <button data-stab="piutang" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-          Bayar Kredit & Biaya
-        </button>
-        <button data-stab="stok" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-          Stok Mobil
-        </button>
-        <button data-stab="laporan" class="stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
-          Laporan & Tutup Hari
-        </button>
-      </div>
-
-      <!-- SUB-TAB 1: TRANSAKSI & KUNJUNGAN (DENGAN KERANJANG, EDIT HARGA & DISKON) -->
+      <!-- TAB 1: TRANSAKSI & KUNJUNGAN (KERANJANG + EDIT HARGA + DISKON) -->
       <div id="stab-kunjungan" class="stab-panel grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h3 class="text-base font-bold">Input Penjualan Toko (Keranjang Nota EC)</h3>
@@ -152,7 +169,6 @@
               <p id="sale_outlet_info" class="text-xs text-blue-700 mt-1"></p>
             </div>
 
-            <!-- Blok Input Item ke Keranjang -->
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div class="text-xs font-bold text-slate-700">Tambah Produk ke Keranjang</div>
               <div>
@@ -184,7 +200,6 @@
               </div>
             </div>
 
-            <!-- Daftar Keranjang Aktif -->
             <div class="border border-slate-200 rounded-xl overflow-hidden">
               <div class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>Keranjang Nota Aktif</span>
@@ -254,7 +269,7 @@
         </div>
       </div>
 
-      <!-- SUB-TAB TAMBAH TOKO LANGSUNG DI LAPANGAN (GPS OTOMATIS) -->
+      <!-- TAB 2: TAMBAH TOKO GPS -->
       <div id="stab-tambah-toko" class="stab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -304,7 +319,7 @@
         </form>
       </div>
 
-      <!-- SUB-TAB 2: RETUR TUKAR BARANG -->
+      <!-- TAB 3: RETUR TUKAR BARANG -->
       <div id="stab-retur" class="stab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h3 class="text-base font-bold mb-1">Retur Tukar Barang & Selisih Harga</h3>
         <p class="text-xs text-slate-500 mb-4">Bisa tukar sejenis atau beda varian. Barang kondisi bagus otomatis kembali ke stok jual mobil.</p>
@@ -367,64 +382,120 @@
         </form>
       </div>
 
-      <!-- SUB-TAB 3: PELUNASAN KREDIT & BIAYA OPERASIONAL -->
-      <div id="stab-piutang" class="stab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold">Pembayaran / Pelunasan Kredit Toko</h3>
-          <form id="formDebtPay" class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Toko *</label>
-              <select id="debt_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-              <p id="debt_outlet_saldo" class="text-xs text-amber-700 mt-1"></p>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Bayar (Rp) *</label>
-              <input id="debt_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
-              <select id="debt_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="cash">Cash (Tunai)</option>
-                <option value="transfer">Transfer</option>
-              </select>
-            </div>
-            <input id="debt_catatan" placeholder="Catatan pelunasan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
-              Simpan Pembayaran Kredit
-            </button>
-          </form>
+      <!-- TAB 4: KREDIT, UANG JALAN & BBM -->
+      <div id="stab-piutang" class="stab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold">Pembayaran / Pelunasan Kredit Toko</h3>
+            <form id="formDebtPay" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Toko *</label>
+                <select id="debt_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                <p id="debt_outlet_saldo" class="text-xs text-amber-700 mt-1"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Bayar (Rp) *</label>
+                <input id="debt_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran *</label>
+                <select id="debt_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="cash">Cash (Tunai)</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <input id="debt_catatan" placeholder="Catatan pelunasan (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+                Simpan Pembayaran Kredit
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold">Catat Penggunaan Uang Jalan / BBM</h3>
+            <form id="formExpense" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
+                  <select id="exp_cat_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp) *</label>
+                  <input id="exp_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                <div class="text-xs font-bold text-amber-900">Detail BBM (Diisi saat pengisian BBM)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">KM Pengisian</label>
+                    <input id="exp_km_bbm" type="number" min="0" placeholder="Misal: 45210" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Jenis BBM</label>
+                    <select id="exp_jenis_bbm" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                      <option value="">-- Bukan / Umum --</option>
+                      <option value="Biosolar">Biosolar</option>
+                      <option value="Dexlite">Dexlite</option>
+                      <option value="Pertalite">Pertalite</option>
+                      <option value="Pertamax">Pertamax</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Liter (Opsional)</label>
+                    <input id="exp_liter_bbm" type="number" step="0.01" min="0" placeholder="Misal: 15.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Jika Uang Jalan Habis, Kelebihan Diambil Dari</label>
+                <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="cash">Kas Tunai (Cash)</option>
+                  <option value="transfer">Transfer / Non-Tunai</option>
+                </select>
+              </div>
+              <input id="exp_ket" placeholder="Keterangan biaya / lokasi SPBU" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">
+                Simpan Penggunaan Uang Jalan
+              </button>
+            </form>
+          </div>
         </div>
 
+        <!-- LAPORAN KHUSUS PENGGUNAAN UANG JALAN & BBM -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-base font-bold">Biaya Operasional Harian (Otomatis Pakai Uang Jalan)</h3>
-          <form id="formExpense" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
-              <select id="exp_cat_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+              <h3 class="text-base font-bold text-slate-800">Laporan Khusus Penggunaan Uang Jalan & BBM</h3>
+              <p class="text-xs text-slate-500">Catatan pemakaian uang jalan, KM pengisian, jenis BBM, dan sisa uang jalan untuk estafet besok.</p>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp) *</label>
-              <input id="exp_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Jika Uang Jalan Habis, Kelebihan Diambil Dari</label>
-              <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="cash">Kas Tunai (Cash)</option>
-                <option value="transfer">Transfer / Non-Tunai</option>
-              </select>
-            </div>
-            <input id="exp_ket" placeholder="Keterangan biaya" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">
-              Simpan Biaya Operasional
-            </button>
-          </form>
+            <div id="ujSummaryPills" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3">Kategori</th>
+                  <th class="py-2 pr-3">KM Isi</th>
+                  <th class="py-2 pr-3">Jenis BBM</th>
+                  <th class="py-2 pr-3">Nominal</th>
+                  <th class="py-2 pr-3">Dari Uang Jalan</th>
+                  <th class="py-2 pr-3">Kelebihan Kas/Trf</th>
+                  <th class="py-2">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodySalesExpenseLog" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- SUB-TAB 4: STOK MOBIL -->
+      <!-- TAB 5: STOK MOBIL -->
       <div id="stab-stok" class="stab-panel hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-base font-bold mb-3">Input Loading Stok Awal Kendaraan (Bungkus)</h3>
+          <h3 class="text-base font-bold mb-3">Input Loading Stok Tambahan Kendaraan (Bungkus)</h3>
           <form id="formLoading" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div class="sm:col-span-2">
               <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
@@ -444,12 +515,12 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
-          <h3 class="text-sm font-bold mb-3">Rekap Pergerakan & Sisa Stok Kendaraan</h3>
+          <h3 class="text-sm font-bold mb-3">Rekap Pergerakan & Sisa Stok Kendaraan (Estafet ke Besok saat Tutup Shift)</h3>
           <table class="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
               <tr class="border-b border-slate-200 text-slate-500">
                 <th class="py-2 pr-3">Produk</th>
-                <th class="py-2 pr-3">Loading</th>
+                <th class="py-2 pr-3">Awal / Estafet</th>
                 <th class="py-2 pr-3">Retur Masuk</th>
                 <th class="py-2 pr-3">Keluar (Jual+Ganti)</th>
                 <th class="py-2">Sisa Stok Mobil</th>
@@ -460,11 +531,10 @@
         </div>
       </div>
 
-      <!-- SUB-TAB 5: LAPORAN HARIAN SALES & TUTUP SHIFT -->
+      <!-- TAB 6: LAPORAN HARIAN SALES, RINCIAN PER TOKO & TUTUP SHIFT -->
       <div id="stab-laporan" class="stab-panel hidden space-y-5">
         <div id="salesReportContainer" class="space-y-4"></div>
 
-        <!-- RINCIAN BARANG & HARGA PER TOKO -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <div>
             <h3 class="text-base font-bold text-slate-800">Rincian Barang & Harga Per Toko</h3>
@@ -474,7 +544,8 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
-          <h3 class="text-base font-bold text-red-700 mb-2">Tutup Shift & Catat KM Akhir</h3>
+          <h3 class="text-base font-bold text-red-700 mb-1">Tutup Shift, Simpan Estafet & Catat KM Akhir</h3>
+          <p class="text-xs text-slate-500 mb-3">Sisa uang jalan dan sisa stok mobil saat ini akan tersimpan sebagai saldo estafet hari berikutnya.</p>
           <form id="formCloseShift" class="flex flex-wrap items-end gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">KM Akhir Kendaraan *</label>
@@ -530,9 +601,9 @@
 
     function activateSalesTab(tabName) {
       document.querySelectorAll(".stab-btn").forEach((b) => {
-        b.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer";
+        b.className = "stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer";
         if (b.dataset.stab === tabName) {
-          b.className = "stab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white cursor-pointer";
+          b.className = "stab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer";
         }
       });
 
@@ -575,9 +646,30 @@
         document.getElementById("shift_km_awal").value = vehicles[0].km_terakhir || 0;
       }
 
-      selVeh.addEventListener("change", () => {
+      const refreshCarryPreview = async () => {
+        const vehId = Number(selVeh.value || 0);
+        const carry = await SalesApp.getCarryOverForOpenShift(currentSession.user_id, vehId);
+        const stokEntries = Object.entries(carry.carryStockByProduct || {});
+        const stokText = stokEntries.length
+          ? stokEntries.map(([pid, st]) => {
+              const p = cachedProducts.find((x) => Number(x.id) === Number(pid));
+              return `${p ? p.nama_produk : "Produk #" + pid}: <strong>${st.qty_bungkus} bks</strong>`;
+            }).join(", ")
+          : "Tidak ada sisa stok estafet";
+
+        document.getElementById("carryOverNotice").innerHTML = `
+          <div><strong>Sisa Uang Jalan Estafet:</strong> <span class="text-blue-700 font-bold">${fmtRp(carry.carryUangJalan)}</span> ${carry.sumberShiftUj ? `(dari shift ${carry.sumberShiftUj.tanggal})` : ""}</div>
+          <div><strong>Sisa Stok Kendaraan Estafet:</strong> ${stokText}</div>
+        `;
+      };
+
+      cachedProducts = await db.products.where("status_aktif").equals("aktif").toArray();
+      await refreshCarryPreview();
+
+      selVeh.addEventListener("change", async () => {
         const opt = selVeh.options[selVeh.selectedIndex];
         document.getElementById("shift_km_awal").value = opt?.dataset?.km || 0;
+        await refreshCarryPreview();
       });
 
       document.getElementById("shift_tanggal").value = new Date().toISOString().slice(0, 10);
@@ -710,6 +802,79 @@
       `;
     }
 
+    function renderSalesWidgets(rep, targetObj) {
+      const k = rep.keuangan;
+      const p = rep.kpi;
+      const tKunjungan = Number(targetObj?.target_kunjungan || 0);
+      const tBungkus = Number(targetObj?.target_bungkus || 0);
+      const tOmzet = Number(targetObj?.target_omzet || 0);
+
+      const pctKunj = tKunjungan > 0 ? Math.min(100, Math.round((p.kunjunganValidCount / tKunjungan) * 100)) : null;
+      const pctBks = tBungkus > 0 ? Math.min(100, Math.round((p.totalBarangKeluarBungkus / tBungkus) * 100)) : null;
+      const pctOmzet = tOmzet > 0 ? Math.min(100, Math.round((k.totalOmzet / tOmzet) * 100)) : null;
+
+      document.getElementById("salesSummaryWidgets").innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-semibold text-slate-500">Omzet Barang Keluar Hari Ini</div>
+          <div class="text-xl font-bold text-indigo-700">${p.totalBarangKeluarBungkus.toLocaleString("id-ID")} Bungkus</div>
+          <div class="text-xs text-slate-600">
+            Jual: <strong>${p.totalBungkusJual} bks</strong> • Ganti Retur: <strong>${p.totalBungkusGantiRetur} bks</strong>
+          </div>
+          ${tBungkus > 0
+            ? `<div class="pt-1"><div class="flex justify-between text-[11px] text-slate-600 mb-0.5"><span>Target Barang</span><span>${pctBks}% (${tBungkus} bks)</span></div><div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${pctBks}%"></div></div></div>`
+            : `<div class="text-[11px] text-slate-400">Target barang belum diatur Admin</div>`}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-semibold text-slate-500">Kunjungan Valid & Efektifitas EC</div>
+          <div class="text-xl font-bold text-blue-700">${p.ecCount} EC / ${p.kunjunganValidCount} Valid (${p.ecPersen}%)</div>
+          <div class="text-xs text-slate-600">
+            No Order Valid: <strong>${p.noOrderValidCount}</strong> • Non-Valid/Pindah: <strong>${p.noOrderInvalidCount + p.pindahJadwalCount}</strong>
+          </div>
+          ${tKunjungan > 0
+            ? `<div class="pt-1"><div class="flex justify-between text-[11px] text-slate-600 mb-0.5"><span>Target Kunjungan</span><span>${pctKunj}% (${tKunjungan})</span></div><div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:${pctKunj}%"></div></div></div>`
+            : `<div class="text-[11px] text-slate-400">Target kunjungan belum diatur Admin</div>`}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-semibold text-slate-500">Omzet Rupiah & Sisa Uang Jalan</div>
+          <div class="text-xl font-bold text-emerald-700">${fmtRp(k.totalOmzet)}</div>
+          <div class="text-xs text-slate-600">
+            Sisa Uang Jalan: <strong class="text-slate-900">${fmtRp(k.sisaUangJalan)}</strong>
+          </div>
+          ${tOmzet > 0
+            ? `<div class="pt-1"><div class="flex justify-between text-[11px] text-slate-600 mb-0.5"><span>Target Omzet Rp</span><span>${pctOmzet}% (${fmtRp(tOmzet)})</span></div><div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pctOmzet}%"></div></div></div>`
+            : `<div class="text-[11px] text-slate-400">Target omzet Rp belum diatur Admin</div>`}
+        </div>
+      `;
+    }
+
+    function renderSalesExpenseLog(expenses, keuangan) {
+      document.getElementById("ujSummaryPills").innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">Awal: ${fmtRp(keuangan.uangJalanAwal)}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Terpakai UJ: ${fmtRp(keuangan.totalDariUangJalan)}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Sisa UJ: ${fmtRp(keuangan.sisaUangJalan)}</span>
+      `;
+
+      const tbody = document.getElementById("tbodySalesExpenseLog");
+      if (!Array.isArray(expenses) || expenses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-slate-400">Belum ada pemakaian uang jalan / BBM pada shift ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = expenses.map((e) => `
+        <tr>
+          <td class="py-2 pr-3 font-semibold text-slate-800">${e.nama_biaya || "-"}</td>
+          <td class="py-2 pr-3 font-mono">${e.km_pengisian ? Number(e.km_pengisian).toLocaleString("id-ID") + " KM" : "-"}</td>
+          <td class="py-2 pr-3">${e.jenis_bbm ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">${e.jenis_bbm}${e.liter_bbm ? ` (${e.liter_bbm}L)` : ""}</span>` : "-"}</td>
+          <td class="py-2 pr-3 font-bold">${fmtRp(e.nominal)}</td>
+          <td class="py-2 pr-3 text-blue-700">${fmtRp(e.dari_uang_jalan)}</td>
+          <td class="py-2 pr-3 ${Number(e.kelebihan_biaya || 0) > 0 ? "text-red-700 font-semibold" : "text-slate-400"}">${fmtRp(e.kelebihan_biaya)} (${e.metode_bayar})</td>
+          <td class="py-2 text-slate-600">${e.keterangan || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
     function renderOutletTransactionDetails(txs) {
       const container = document.getElementById("salesOutletDetailContainer");
       if (!Array.isArray(txs) || txs.length === 0) {
@@ -796,6 +961,12 @@
       const veh = await db.vehicles.get(Number(activeShift.vehicle_id));
       const rep = await SalesApp.getShiftReport(activeShift.id);
       const k = rep.keuangan;
+      const p = rep.kpi;
+
+      const targetObj = await MasterHelper.getSalesTarget(currentSession.user_id, activeShift.tanggal);
+
+      document.getElementById("navShiftBadge").textContent = `${activeShift.kode_djo} • ${activeShift.tanggal}`;
+      document.getElementById("navShiftBadge").classList.remove("hidden");
 
       const djoObj = cachedDjos.find((d) => String(d.kode_djo).toUpperCase() === String(activeShift.kode_djo).toUpperCase());
       const djoTokoCount = cachedOutlets.filter((o) => String(o.kode_djo || "").toUpperCase() === String(activeShift.kode_djo).toUpperCase()).length;
@@ -804,7 +975,10 @@
       document.getElementById("lblShiftMeta").textContent =
         `${djoObj ? djoObj.nama_djo : activeShift.kode_djo} — Asisten: ${activeShift.asisten_nama} | Mobil: ${veh?.plat_nomor || "-"}`;
       document.getElementById("lblShiftSub").textContent =
-        `Tanggal: ${activeShift.tanggal} | Toko DJO: ${djoTokoCount} toko | Sisa Uang Jalan: ${fmtRp(k.sisaUangJalan)} (Awal: ${fmtRp(k.uangJalanAwal)})`;
+        `Tanggal: ${activeShift.tanggal} | Toko DJO: ${djoTokoCount} toko | Sisa Uang Jalan: ${fmtRp(k.sisaUangJalan)} (Estafet: ${fmtRp(activeShift.uang_jalan_estafet || 0)} + Tambahan: ${fmtRp(activeShift.uang_jalan_tambahan || 0)})`;
+
+      renderSalesWidgets(rep, targetObj);
+      renderSalesExpenseLog(rep.expenses, k);
 
       const showAllOutlets = document.getElementById("chkSemuaToko").checked;
       const djoOutlets = showAllOutlets
@@ -859,9 +1033,9 @@
       document.getElementById("tbodyStock").innerHTML = rep.stockSummary.map((s) => `
         <tr>
           <td class="py-2 pr-3 font-medium">${s.product.nama_produk}</td>
-          <td class="py-2 pr-3">${s.loadingAwal} bks</td>
+          <td class="py-2 pr-3">${s.loadingAwal} bks ${s.stokEstafet > 0 ? `<span class="text-xs text-blue-700">(Estafet: ${s.stokEstafet})</span>` : ""}</td>
           <td class="py-2 pr-3 text-emerald-700">+${s.returMasuk} bks</td>
-          <td class="py-2 pr-3 text-red-700">-${s.terjual + s.keluarPenggantiRetur} bks</td>
+          <td class="py-2 pr-3 text-red-700">-${s.barangKeluarBungkus} bks</td>
           <td class="py-2 font-bold">${s.sisaLabel} (${s.sisaBungkus} bks)</td>
         </tr>
       `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada data produk</td></tr>`;
@@ -869,14 +1043,14 @@
       document.getElementById("salesReportContainer").innerHTML = `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500">Kunjungan / EC</div>
-            <div class="text-lg font-bold">${rep.kpi.totalKunjungan} / ${rep.kpi.ecCount} EC</div>
-            <div class="text-xs text-amber-600">Pindah jadwal: ${rep.kpi.pindahJadwalCount}</div>
+            <div class="text-xs text-slate-500">Kunjungan Valid & EC</div>
+            <div class="text-lg font-bold">${p.ecCount} EC / ${p.kunjunganValidCount} Valid (${p.ecPersen}%)</div>
+            <div class="text-xs text-amber-600">Total log: ${p.totalKunjungan} • Pindah: ${p.pindahJadwalCount}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
-            <div class="text-xs text-slate-500">Total Omzet Bersih</div>
+            <div class="text-xs text-slate-500">Omzet Barang & Rupiah</div>
             <div class="text-lg font-bold text-blue-700">${fmtRp(k.totalOmzet)}</div>
-            <div class="text-xs text-slate-500">Diskon nota: ${fmtRp(k.totalDiskonTransaksi)} | Kredit: ${fmtRp(k.omzetKredit)}</div>
+            <div class="text-xs text-slate-600">Keluar: <strong>${p.totalBarangKeluarBungkus} bks</strong> • Diskon: ${fmtRp(k.totalDiskonTransaksi)}</div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <div class="text-xs text-slate-500">Wajib Setor Tunai (Penjualan)</div>
@@ -1017,11 +1191,13 @@
           kode_djo: document.getElementById("shift_kode_djo").value,
           tanggal: document.getElementById("shift_tanggal").value,
           km_awal: document.getElementById("shift_km_awal").value,
-          uang_jalan: document.getElementById("shift_uang_jalan").value
+          uang_jalan: document.getElementById("shift_uang_jalan").value,
+          include_carry_stock: document.getElementById("chkIncludeCarryStock").checked
         });
         document.getElementById("openShiftSection").classList.add("hidden");
         document.getElementById("activeWorkspace").classList.remove("hidden");
-        showNotif(`Shift ${activeShift.kode_djo} dibuka.`);
+        document.getElementById("salesTopNav").classList.remove("hidden");
+        showNotif(`Shift ${activeShift.kode_djo} dibuka (uang jalan & stok estafet diterapkan).`);
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -1086,9 +1262,7 @@
         saleCart = [];
         document.getElementById("sale_catatan").value = "";
         renderCartSummary();
-        showNotif(
-          `Nota ${res.no_nota} tersimpan (${fmtRp(res.total_tagihan)}). Stok mobil terpotong.`
-        );
+        showNotif(`Nota ${res.no_nota} tersimpan (${fmtRp(res.total_tagihan)}). Stok mobil terpotong.`);
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -1186,10 +1360,13 @@
           category_id: document.getElementById("exp_cat_id").value,
           nominal: document.getElementById("exp_nominal").value,
           metode_bayar: document.getElementById("exp_metode").value,
+          km_pengisian: document.getElementById("exp_km_bbm").value,
+          jenis_bbm: document.getElementById("exp_jenis_bbm").value,
+          liter_bbm: document.getElementById("exp_liter_bbm").value,
           keterangan: document.getElementById("exp_ket").value
         });
         e.target.reset();
-        showNotif("Biaya operasional tercatat (otomatis memakai uang jalan bila tersedia).");
+        showNotif("Penggunaan uang jalan / BBM tercatat.");
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -1209,7 +1386,7 @@
           }
         });
         document.getElementById("load_bungkus").value = "";
-        showNotif("Stok loading awal ditambahkan.");
+        showNotif("Stok loading tambahan ditambahkan.");
         await refreshWorkspace();
       } catch (err) {
         showNotif(err.message, "error");
@@ -1221,9 +1398,11 @@
       try {
         await SalesApp.closeShift(activeShift.id, document.getElementById("close_km_akhir").value);
         saleCart = [];
-        showNotif("Shift DJO selesai dan ditutup.");
+        showNotif("Shift DJO selesai & ditutup. Sisa uang jalan dan stok disimpan untuk estafet besok.");
         activeShift = null;
         document.getElementById("activeWorkspace").classList.add("hidden");
+        document.getElementById("salesTopNav").classList.add("hidden");
+        document.getElementById("navShiftBadge").classList.add("hidden");
         document.getElementById("openShiftSection").classList.remove("hidden");
         await loadSetupOptions();
       } catch (err) {
@@ -1241,6 +1420,7 @@
       activeShift = await SalesApp.getActiveShift(currentSession.user_id);
       if (activeShift) {
         document.getElementById("activeWorkspace").classList.remove("hidden");
+        document.getElementById("salesTopNav").classList.remove("hidden");
         await refreshWorkspace();
       } else {
         document.getElementById("openShiftSection").classList.remove("hidden");
