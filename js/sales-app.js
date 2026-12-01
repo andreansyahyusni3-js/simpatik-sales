@@ -35,7 +35,68 @@ const SalesApp = {
     return shifts.find((s) => s.status_shift === "aktif") || null;
   },
 
-  async openShift({ sales_id, asisten_nama, vehicle_id, kode_djo, tanggal, km_awal, uang_jalan = 0 }) {
+  /**
+   * Mengambil sisa uang jalan terakhir dari shift sebelumnya milik sales ini
+   * dan sisa stok terakhir per produk untuk kendaraan yang dipilih.
+   */
+  async getCarryOverForOpenShift(salesId, vehicleId) {
+    const allShifts = await db.djo_shifts.where("sales_id").equals(Number(salesId)).toArray();
+    const closedOrPrev = allShifts
+      .filter((s) => s.status_shift !== "aktif")
+      .sort((a, b) => String(b.closed_at || b.opened_at || b.tanggal).localeCompare(String(a.closed_at || a.opened_at || a.tanggal)));
+
+    let carryUangJalan = 0;
+    let sumberShiftUj = null;
+
+    if (closedOrPrev.length > 0) {
+      const prevShift = closedOrPrev[0];
+      const prevReport = await this.getShiftReport(prevShift.id);
+      if (prevReport) {
+        carryUangJalan = Math.max(0, Number(prevReport.keuangan.sisaUangJalan || 0));
+        sumberShiftUj = prevShift;
+      }
+    }
+
+    const carryStockByProduct = {};
+    if (vehicleId) {
+      const vehShifts = await db.djo_shifts.where("vehicle_id").equals(Number(vehicleId)).toArray();
+      const closedVehShifts = vehShifts
+        .filter((s) => s.status_shift === "selesai")
+        .sort((a, b) => String(b.closed_at || b.tanggal).localeCompare(String(a.closed_at || a.tanggal)));
+
+      if (closedVehShifts.length > 0) {
+        const lastVehShift = closedVehShifts[0];
+        const summary = await this.getShiftStockSummary(lastVehShift.id);
+        for (const item of summary) {
+          if (item.sisaBungkus > 0) {
+            carryStockByProduct[Number(item.product.id)] = {
+              qty_bungkus: item.sisaBungkus,
+              dari_shift_id: lastVehShift.id,
+              dari_tanggal: lastVehShift.tanggal
+            };
+          }
+        }
+      }
+    }
+
+    return {
+      carryUangJalan,
+      sumberShiftUj,
+      carryStockByProduct
+    };
+  },
+
+  async openShift({
+    sales_id,
+    asisten_nama,
+    vehicle_id,
+    kode_djo,
+    tanggal,
+    km_awal,
+    uang_jalan = 0,
+    carry_uang_jalan = null,
+    include_carry_stock = true
+  }) {
     const existing = await this.getActiveShift(sales_id);
     if (existing) {
       throw new Error(`Masih ada shift DJO aktif (${existing.kode_djo}). Tutup shift tersebut terlebih dahulu.`);
@@ -53,28 +114,63 @@ const SalesApp = {
     if (!vehicle) throw new Error("Data kendaraan tidak ditemukan.");
 
     const kmStart = Number(km_awal ?? vehicle.km_terakhir ?? 0);
-    const uangJalanAwal = Math.max(0, Number(uang_jalan || 0));
+    const inputTambahanUj = Math.max(0, Number(uang_jalan || 0));
     const tgl = tanggal || new Date().toISOString().slice(0, 10);
 
-    const shiftId = await db.djo_shifts.add({
-      kode_djo: cleanDjo,
-      djo_awal: cleanDjo,
-      tanggal: tgl,
-      sales_id: Number(sales_id),
-      asisten_nama: cleanAsisten,
-      vehicle_id: vehId,
-      km_awal: kmStart,
-      km_akhir: null,
-      uang_jalan_awal: uangJalanAwal,
-      sisa_uang_jalan: uangJalanAwal,
-      status_shift: "aktif",
-      riwayat_pindah_jadwal: [],
-      opened_at: new Date().toISOString(),
-      closed_at: null,
-      synced: 0
-    });
+    const carryInfo = await this.getCarryOverForOpenShift(sales_id, vehId);
+    const estafetUj =
+      carry_uang_jalan !== null && carry_uang_jalan !== undefined && carry_uang_jalan !== ""
+        ? Math.max(0, Number(carry_uang_jalan))
+        : carryInfo.carryUangJalan;
 
-    return await db.djo_shifts.get(shiftId);
+    const totalUangJalanAwal = estafetUj + inputTambahanUj;
+
+    return await db.transaction("rw", db.djo_shifts, db.vehicle_stock_movements, async () => {
+      const shiftId = await db.djo_shifts.add({
+        kode_djo: cleanDjo,
+        djo_awal: cleanDjo,
+        tanggal: tgl,
+        sales_id: Number(sales_id),
+        asisten_nama: cleanAsisten,
+        vehicle_id: vehId,
+        km_awal: kmStart,
+        km_akhir: null,
+        uang_jalan_estafet: estafetUj,
+        uang_jalan_tambahan: inputTambahanUj,
+        uang_jalan_awal: totalUangJalanAwal,
+        sisa_uang_jalan: totalUangJalanAwal,
+        status_shift: "aktif",
+        riwayat_pindah_jadwal: [],
+        opened_at: new Date().toISOString(),
+        closed_at: null,
+        synced: 0
+      });
+
+      if (include_carry_stock) {
+        const entries = Object.entries(carryInfo.carryStockByProduct || {});
+        for (const [prodIdStr, st] of entries) {
+          const prodId = Number(prodIdStr);
+          const qtyBks = Number(st.qty_bungkus || 0);
+          if (qtyBks > 0) {
+            const prod = await db.products.get(prodId);
+            await db.vehicle_stock_movements.add({
+              shift_id: Number(shiftId),
+              tanggal: tgl,
+              vehicle_id: vehId,
+              product_id: prodId,
+              jenis_mutasi: "loading_awal",
+              is_estafet: 1,
+              qty_bungkus: qtyBks,
+              keterangan: `Stok awal estafet dari shift ${st.dari_tanggal || "-"} (${prod ? UnitConverter.formatLabel(qtyBks, prod) : qtyBks + " bks"})`,
+              created_at: new Date().toISOString(),
+              synced: 0
+            });
+          }
+        }
+      }
+
+      return await db.djo_shifts.get(shiftId);
+    });
   },
 
   async createFieldOutlet({
@@ -166,6 +262,7 @@ const SalesApp = {
       sales_id: Number(sales_id),
       status_kunjungan: "pindah_jadwal",
       reason_id: null,
+      dihitung_kunjungan_valid: false,
       is_rescheduled: 1,
       djo_asal: String(djo_asal || outlet.kode_djo || "").toUpperCase(),
       djo_tujuan: String(djo_tujuan || "").toUpperCase(),
@@ -176,12 +273,21 @@ const SalesApp = {
     });
   },
 
-  async addLoadingStock({ shift_id, vehicle_id, tanggal, product_id, qtyObj }) {
+  async addLoadingStock({ shift_id, vehicle_id, tanggal, product_id, qtyObj, checkStockLimit = false }) {
     const product = await db.products.get(Number(product_id));
     if (!product) throw new Error("Produk tidak ditemukan.");
 
     const qtyBungkus = UnitConverter.toBungkus(qtyObj, product);
     if (qtyBungkus <= 0) throw new Error("Jumlah loading (bungkus) harus lebih dari 0.");
+
+    if (checkStockLimit) {
+      const summary = await this.getShiftStockSummary(shift_id);
+      const item = summary.find((s) => Number(s.product.id) === Number(product.id));
+      const sisa = item ? item.sisaBungkus : 0;
+      if (qtyBungkus > sisa) {
+        throw new Error(`Jumlah melebihi sisa stok mobil (${UnitConverter.formatLabel(sisa, product)}).`);
+      }
+    }
 
     return await db.vehicle_stock_movements.add({
       shift_id: Number(shift_id),
@@ -189,6 +295,7 @@ const SalesApp = {
       vehicle_id: Number(vehicle_id),
       product_id: Number(product_id),
       jenis_mutasi: "loading_awal",
+      is_estafet: 0,
       qty_bungkus: qtyBungkus,
       keterangan: `Loading awal (${UnitConverter.formatLabel(qtyBungkus, product)})`,
       created_at: new Date().toISOString(),
@@ -203,26 +310,37 @@ const SalesApp = {
     return products.map((prod) => {
       const prodMoves = movements.filter((m) => Number(m.product_id) === Number(prod.id));
       let loadingAwal = 0;
+      let stokEstafet = 0;
       let returMasuk = 0;
       let terjual = 0;
       let keluarPenggantiRetur = 0;
 
       for (const m of prodMoves) {
         const q = Number(m.qty_bungkus || 0);
-        if (m.jenis_mutasi === "loading_awal") loadingAwal += q;
-        else if (m.jenis_mutasi === "retur_masuk_jual") returMasuk += q;
-        else if (m.jenis_mutasi === "penjualan") terjual += Math.abs(q);
-        else if (m.jenis_mutasi === "retur_keluar_ganti") keluarPenggantiRetur += Math.abs(q);
+        if (m.jenis_mutasi === "loading_awal") {
+          loadingAwal += q;
+          if (Number(m.is_estafet) === 1) stokEstafet += q;
+        } else if (m.jenis_mutasi === "retur_masuk_jual") {
+          returMasuk += q;
+        } else if (m.jenis_mutasi === "penjualan") {
+          terjual += Math.abs(q);
+        } else if (m.jenis_mutasi === "retur_keluar_ganti") {
+          keluarPenggantiRetur += Math.abs(q);
+        }
       }
 
-      const sisaBungkus = loadingAwal + returMasuk - terjual - keluarPenggantiRetur;
+      const barangKeluarBungkus = terjual + keluarPenggantiRetur;
+      const sisaBungkus = loadingAwal + returMasuk - barangKeluarBungkus;
 
       return {
         product: prod,
         loadingAwal,
+        stokEstafet,
         returMasuk,
         terjual,
         keluarPenggantiRetur,
+        barangKeluarBungkus,
+        barangKeluarLabel: UnitConverter.formatLabel(barangKeluarBungkus, prod),
         sisaBungkus,
         sisaLabel: UnitConverter.formatLabel(sisaBungkus, prod)
       };
@@ -230,11 +348,21 @@ const SalesApp = {
   },
 
   /**
-   * Menyimpan transaksi multi-item dari keranjang:
-   * - Mendukung harga per bungkus yang diedit Sales
-   * - Mendukung diskon per bungkus (dikalikan qty bungkus & dipotong dari tagihan)
+   * Menyimpan transaksi multi-item dari keranjang (bisa dipakai Sales maupun Admin).
    */
-  async recordSale({ shift_id, outlet_id, sales_id, vehicle_id, kode_djo, tanggal, metode_bayar, items, catatan }) {
+  async recordSale({
+    shift_id,
+    outlet_id,
+    sales_id,
+    vehicle_id,
+    kode_djo,
+    tanggal,
+    metode_bayar,
+    items,
+    catatan,
+    validateStock = true,
+    createdByAdmin = false
+  }) {
     const outlet = await db.outlets.get(Number(outlet_id));
     if (!outlet) throw new Error("Toko tidak ditemukan.");
     if (!Array.isArray(items) || items.length === 0) {
@@ -278,12 +406,14 @@ const SalesApp = {
       const totalReqProd = prevReq + qtyBungkus;
       requestedQtyPerProduct.set(Number(prod.id), totalReqProd);
 
-      const stokItem = stockSummary.find((s) => Number(s.product.id) === Number(prod.id));
-      const sisaTersedia = stokItem ? stokItem.sisaBungkus : 0;
-      if (totalReqProd > sisaTersedia) {
-        throw new Error(
-          `Stok ${prod.nama_produk} tidak cukup (dibutuhkan ${totalReqProd} bks, tersisa ${UnitConverter.formatLabel(sisaTersedia, prod)}).`
-        );
+      if (validateStock) {
+        const stokItem = stockSummary.find((s) => Number(s.product.id) === Number(prod.id));
+        const sisaTersedia = stokItem ? stokItem.sisaBungkus : 0;
+        if (totalReqProd > sisaTersedia) {
+          throw new Error(
+            `Stok ${prod.nama_produk} tidak cukup (dibutuhkan ${totalReqProd} bks, tersisa ${UnitConverter.formatLabel(sisaTersedia, prod)}).`
+          );
+        }
       }
 
       const hargaEfektif = Math.max(0, hargaInput - diskonPerBungkus);
@@ -312,17 +442,13 @@ const SalesApp = {
       });
     }
 
-    if (preparedItems.length === 0) {
-      throw new Error("Keranjang transaksi tidak memiliki item valid.");
-    }
-
     const metode = ["cash", "transfer", "kredit"].includes(metode_bayar) ? metode_bayar : "cash";
     if (metode === "kredit" && !outlet.izinkan_kredit) {
       throw new Error(`Toko ${outlet.nama_toko} tidak diizinkan transaksi kredit.`);
     }
 
     const tgl = tanggal || new Date().toISOString().slice(0, 10);
-    const noNota = `INV-${Date.now()}`;
+    const noNota = `${createdByAdmin ? "ADM-INV" : "INV"}-${Date.now()}`;
     const isRescheduled = outlet.kode_djo && kode_djo && outlet.kode_djo !== kode_djo ? 1 : 0;
 
     return await db.transaction(
@@ -335,14 +461,15 @@ const SalesApp = {
         const visitId = await db.visits.add({
           shift_id: Number(shift_id),
           tanggal: tgl,
-          kode_djo: String(kode_djo || "").toUpperCase(),
+          kode_djo: String(kode_djo || outlet.kode_djo || "").toUpperCase(),
           outlet_id: Number(outlet_id),
           sales_id: Number(sales_id),
           status_kunjungan: "effective_call",
           reason_id: null,
+          dihitung_kunjungan_valid: true,
           is_rescheduled: isRescheduled,
           djo_asal: outlet.kode_djo || "",
-          djo_tujuan: String(kode_djo || "").toUpperCase(),
+          djo_tujuan: String(kode_djo || outlet.kode_djo || "").toUpperCase(),
           catatan: String(catatan || "").trim(),
           waktu_kunjungan: new Date().toISOString(),
           synced: 0
@@ -365,6 +492,7 @@ const SalesApp = {
           status_bayar: metode === "kredit" ? "belum_lunas" : "lunas",
           sisa_piutang: metode === "kredit" ? totalTagihan : 0,
           catatan: String(catatan || "").trim(),
+          created_by_admin: createdByAdmin ? 1 : 0,
           created_at: new Date().toISOString(),
           synced: 0
         });
@@ -372,6 +500,7 @@ const SalesApp = {
         for (const item of preparedItems) {
           await db.vehicle_stock_movements.add({
             shift_id: Number(shift_id),
+            transaction_id: txId,
             tanggal: tgl,
             vehicle_id: Number(vehicle_id),
             product_id: Number(item.product_id),
@@ -389,6 +518,70 @@ const SalesApp = {
         }
 
         return { id: txId, no_nota: noNota, total_tagihan: totalTagihan, total_diskon: totalDiskon };
+      }
+    );
+  },
+
+  /**
+   * Menghapus/membatalkan transaksi penjualan oleh Admin:
+   * mengembalikan stok mobil, mengurangi sisa piutang toko bila kredit, dan menghapus visit EC terkait.
+   */
+  async deleteSaleByAdmin(txId) {
+    const tx = await db.transactions.get(Number(txId));
+    if (!tx) throw new Error("Transaksi tidak ditemukan.");
+
+    const shift = await db.djo_shifts.get(Number(tx.shift_id));
+    const outlet = await db.outlets.get(Number(tx.outlet_id));
+
+    return await db.transaction(
+      "rw",
+      db.transactions,
+      db.vehicle_stock_movements,
+      db.outlets,
+      db.visits,
+      async () => {
+        const allMoves = await db.vehicle_stock_movements.where("shift_id").equals(Number(tx.shift_id)).toArray();
+        const relatedMoves = allMoves.filter(
+          (m) =>
+            Number(m.transaction_id) === Number(tx.id) ||
+            (tx.no_nota && String(m.keterangan || "").includes(tx.no_nota) && m.jenis_mutasi === "penjualan")
+        );
+
+        if (relatedMoves.length > 0) {
+          for (const mv of relatedMoves) {
+            await db.vehicle_stock_movements.delete(mv.id);
+          }
+        } else if (Array.isArray(tx.items) && shift) {
+          for (const item of tx.items) {
+            await db.vehicle_stock_movements.add({
+              shift_id: Number(tx.shift_id),
+              tanggal: tx.tanggal || new Date().toISOString().slice(0, 10),
+              vehicle_id: Number(shift.vehicle_id),
+              product_id: Number(item.product_id),
+              jenis_mutasi: "penjualan",
+              qty_bungkus: Number(item.qty_bungkus || 0),
+              keterangan: `Koreksi hapus nota ${tx.no_nota} oleh Admin`,
+              created_at: new Date().toISOString(),
+              synced: 0
+            });
+          }
+        }
+
+        if (tx.metode_bayar === "kredit" && outlet) {
+          const pengurangPiutang = Number(tx.sisa_piutang ?? tx.total_tagihan ?? 0);
+          const piutangBaru = Math.max(0, Number(outlet.sisa_piutang_aktif || 0) - pengurangPiutang);
+          await db.outlets.update(Number(outlet.id), { sisa_piutang_aktif: piutangBaru });
+        }
+
+        if (tx.visit_id) {
+          const visit = await db.visits.get(Number(tx.visit_id));
+          if (visit && visit.status_kunjungan === "effective_call") {
+            await db.visits.delete(Number(tx.visit_id));
+          }
+        }
+
+        await db.transactions.delete(Number(tx.id));
+        return true;
       }
     );
   },
@@ -565,10 +758,21 @@ const SalesApp = {
   },
 
   /**
-   * Mencatat biaya operasional: terpakai otomatis dari sisa uang jalan terlebih dahulu
-   * sehingga tidak memotong uang hasil penjualan selama uang jalan mencukupi.
+   * Mencatat biaya operasional / BBM: terpakai otomatis dari sisa uang jalan terlebih dahulu,
+   * mendukung data khusus BBM (km_pengisian, jenis_bbm, liter_bbm).
    */
-  async addExpense({ shift_id, sales_id, tanggal, category_id, nominal, metode_bayar = "cash", keterangan }) {
+  async addExpense({
+    shift_id,
+    sales_id,
+    tanggal,
+    category_id,
+    nominal,
+    metode_bayar = "cash",
+    keterangan = "",
+    km_pengisian = null,
+    jenis_bbm = "",
+    liter_bbm = null
+  }) {
     const cat = await db.expense_categories.get(Number(category_id));
     const amount = Number(nominal || 0);
     if (!cat || amount <= 0) throw new Error("Kategori biaya dan nominal wajib diisi.");
@@ -589,6 +793,10 @@ const SalesApp = {
       const kelebihanBiaya = Math.max(0, amount - dariUangJalan);
       const sisaUangJalanBaru = Math.max(0, sisaUjSaatIni - dariUangJalan);
 
+      const kmNum = km_pengisian !== null && km_pengisian !== undefined && km_pengisian !== "" ? Number(km_pengisian) : null;
+      const literNum = liter_bbm !== null && liter_bbm !== undefined && liter_bbm !== "" ? Number(liter_bbm) : null;
+      const bbmClean = String(jenis_bbm || "").trim();
+
       const expId = await db.expenses.add({
         shift_id: Number(shift_id),
         tanggal: tanggal || new Date().toISOString().slice(0, 10),
@@ -599,6 +807,9 @@ const SalesApp = {
         dari_uang_jalan: dariUangJalan,
         kelebihan_biaya: kelebihanBiaya,
         metode_bayar,
+        km_pengisian: kmNum && !Number.isNaN(kmNum) ? kmNum : null,
+        jenis_bbm: bbmClean,
+        liter_bbm: literNum && !Number.isNaN(literNum) ? literNum : null,
         keterangan: String(keterangan || "").trim(),
         created_at: new Date().toISOString(),
         synced: 0
@@ -627,11 +838,36 @@ const SalesApp = {
     const expenses = await db.expenses.where("shift_id").equals(Number(shiftId)).toArray();
     const stockSummary = await this.getShiftStockSummary(shiftId);
 
+    // Perhitungan kunjungan & persentase EC realistis
     const ecCount = visits.filter((v) => v.status_kunjungan === "effective_call").length;
-    const noOrderCount = visits.filter((v) => v.status_kunjungan === "no_order").length;
+    const noOrderVisits = visits.filter((v) => v.status_kunjungan === "no_order");
+    const noOrderCount = noOrderVisits.length;
+    const noOrderValidCount = noOrderVisits.filter((v) => v.dihitung_kunjungan_valid !== false).length;
+    const noOrderInvalidCount = noOrderCount - noOrderValidCount;
     const pindahJadwalCount = visits.filter(
       (v) => Number(v.is_rescheduled) === 1 || v.status_kunjungan === "pindah_jadwal"
     ).length;
+
+    const kunjunganValidCount = ecCount + noOrderValidCount;
+    const ecPersen = kunjunganValidCount > 0 ? Number(((ecCount / kunjunganValidCount) * 100).toFixed(1)) : 0;
+
+    // Total barang keluar (bungkus) pada shift ini
+    let totalBungkusJual = 0;
+    let totalBungkusGantiRetur = 0;
+    let totalBungkusReturMasuk = 0;
+
+    for (const tx of txs) {
+      for (const it of tx.items || []) {
+        totalBungkusJual += Number(it.qty_bungkus || 0);
+      }
+    }
+    for (const r of returns) {
+      totalBungkusGantiRetur += Number(r.item_pengganti?.qty_bungkus || 0);
+      if (r.kondisi_retur === "bagus") {
+        totalBungkusReturMasuk += Number(r.item_retur?.qty_bungkus || 0);
+      }
+    }
+    const totalBarangKeluarBungkus = totalBungkusJual + totalBungkusGantiRetur;
 
     const omzetCash = txs.filter((t) => t.metode_bayar === "cash").reduce((a, b) => a + Number(b.total_tagihan || 0), 0);
     const omzetTransfer = txs
@@ -694,7 +930,20 @@ const SalesApp = {
       debtPayments,
       expenses,
       stockSummary,
-      kpi: { totalKunjungan: visits.length, ecCount, noOrderCount, pindahJadwalCount },
+      kpi: {
+        totalKunjungan: visits.length,
+        ecCount,
+        noOrderCount,
+        noOrderValidCount,
+        noOrderInvalidCount,
+        kunjunganValidCount,
+        ecPersen,
+        pindahJadwalCount,
+        totalBarangKeluarBungkus,
+        totalBungkusJual,
+        totalBungkusGantiRetur,
+        totalBungkusReturMasuk
+      },
       keuangan: {
         omzetCash,
         omzetTransfer,
@@ -727,9 +976,13 @@ const SalesApp = {
       throw new Error(`KM Akhir (${endKm}) tidak boleh lebih kecil dari KM Awal (${shift.km_awal}).`);
     }
 
+    const rep = await this.getShiftReport(shiftId);
+    const sisaUjFinal = rep ? Math.max(0, Number(rep.keuangan.sisaUangJalan || 0)) : Math.max(0, Number(shift.sisa_uang_jalan || 0));
+
     await db.transaction("rw", db.djo_shifts, db.vehicles, async () => {
       await db.djo_shifts.update(Number(shiftId), {
         km_akhir: endKm,
+        sisa_uang_jalan: sisaUjFinal,
         status_shift: "selesai",
         closed_at: new Date().toISOString(),
         synced: 0
