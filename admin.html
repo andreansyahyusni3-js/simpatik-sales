@@ -544,7 +544,6 @@
       localStorage.setItem(TARGET_STORAGE_KEY, JSON.stringify(list));
     }
 
-    // Helper global agar SalesApp / sales.html bisa membaca target Sales
     window.MasterHelper = window.MasterHelper || {};
     window.MasterHelper.getSalesTarget = async function (salesId, tanggal) {
       const list = getTargetsList();
@@ -681,7 +680,6 @@
         </div>
       `;
 
-      // Isi dropdown toko & produk untuk form tambah penjualan Admin
       document.getElementById("adm_sale_outlet_id").innerHTML = cachedOutlets
         .map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.tier_harga})</option>`)
         .join("");
@@ -690,7 +688,6 @@
         .join("");
       syncAdminSalePriceDefault();
 
-      // Render rincian barang per toko + tombol hapus transaksi
       const detailContainer = document.getElementById("adminOutletDetailContainer");
       if (!rep.txs.length) {
         detailContainer.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">Belum ada nota penjualan pada shift ini.</div>`;
@@ -854,26 +851,22 @@
         if (rep) allReports.push(rep);
       }
 
-      // Filter tanggal
       const dates = [...new Set(cachedShifts.map((s) => s.tanggal).filter(Boolean))];
       const selDate = document.getElementById("filterShiftTanggal");
       const prevDate = selDate.value;
       selDate.innerHTML = `<option value="">Semua Tanggal</option>` + dates.map((d) => `<option value="${d}">${d}</option>`).join("");
       if (dates.includes(prevDate)) selDate.value = prevDate;
 
-      // Filter DJO untuk BBM/UJ
       const selBbmDjo = document.getElementById("filterBbmDjo");
       const prevBbmDjo = selBbmDjo.value;
       selBbmDjo.innerHTML = `<option value="">Semua DJO</option>` + djos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo}</option>`).join("");
       if (djos.some((d) => d.kode_djo === prevBbmDjo)) selBbmDjo.value = prevBbmDjo;
 
-      // Dropdown Sales untuk Target
       const salesUsers = cachedUsers.filter((u) => u.role === "sales");
       document.getElementById("tgt_sales_id").innerHTML = salesUsers.length
         ? salesUsers.map((u) => `<option value="${u.id}">${u.nama} (${u.username})</option>`).join("")
         : cachedUsers.map((u) => `<option value="${u.id}">${u.nama}</option>`).join("");
 
-      // Dropdown DJO untuk form Toko
       document.getElementById("out_djo").innerHTML = `<option value="">-- Non-DJO --</option>` +
         djos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("");
 
@@ -881,7 +874,6 @@
       await renderAdminExpenseLog(allReports);
       renderTargetsTable();
 
-      // Tabel Shifts
       const filteredReports = selDate.value
         ? allReports.filter((r) => r.shift.tanggal === selDate.value)
         : allReports;
@@ -917,7 +909,6 @@
         }
       }
 
-      // Master DJO
       document.getElementById("tbodyDjos").innerHTML = djos.map((d) => `
         <tr>
           <td class="py-2 pr-3 font-bold">${d.kode_djo}</td>
@@ -931,7 +922,6 @@
         </tr>
       `).join("");
 
-      // Master Outlets
       document.getElementById("tbodyOutlets").innerHTML = cachedOutlets.map((o) => `
         <tr>
           <td class="py-2 pr-3"><strong>${o.kode_toko}</strong> — ${o.nama_toko}</td>
@@ -947,7 +937,6 @@
         </tr>
       `).join("");
 
-      // Master Products
       document.getElementById("tbodyProducts").innerHTML = cachedProducts.map((p) => `
         <tr>
           <td class="py-2 pr-3"><strong>${p.sku_kode}</strong> — ${p.nama_produk}</td>
@@ -963,7 +952,6 @@
         </tr>
       `).join("");
 
-      // Master Vehicles
       document.getElementById("tbodyVehicles").innerHTML = vehicles.map((v) => `
         <tr>
           <td class="py-2 pr-3"><strong>${v.plat_nomor}</strong> — ${v.nama_kendaraan}</td>
@@ -978,7 +966,6 @@
         </tr>
       `).join("");
 
-      // Users & Reasons
       document.getElementById("tbodyUsers").innerHTML = cachedUsers.map((u) => `
         <tr>
           <td class="py-2 pr-3 font-semibold">${u.nama}</td>
@@ -1000,7 +987,6 @@
       `).join("");
     }
 
-    // Event Listeners
     document.getElementById("filterShiftTanggal").addEventListener("change", refreshAllAdmin);
     document.getElementById("filterBbmDjo").addEventListener("change", async () => {
       const reports = [];
@@ -1143,43 +1129,71 @@
     window.resetProductForm = () => {
       document.getElementById("formProduct").reset();
       document.getElementById("prod_id").value = "";
+      document.getElementById("prod_bal_karton").value = 10;
+      document.getElementById("prod_slop_bal").value = 4;
+      document.getElementById("prod_bks_slop").value = 20;
     };
 
     window.editProduct = async (id) => {
-      const p = await db.products.get(Number(id));
-      if (!p) return;
-      document.getElementById("prod_id").value = p.id;
-      document.getElementById("prod_sku").value = p.sku_kode;
-      document.getElementById("prod_nama").value = p.nama_produk;
-      document.getElementById("prod_h_ritel").value = p.harga_ritel_bungkus;
-      document.getElementById("prod_h_grosir").value = p.harga_grosir_bungkus;
-      document.getElementById("prod_h_star").value = p.harga_star_bungkus;
-      document.getElementById("prod_bal_karton").value = p.bal_per_karton || 10;
-      document.getElementById("prod_slop_bal").value = p.slop_per_bal || 4;
-      document.getElementById("prod_bks_slop").value = p.bungkus_per_slop || 20;
+      const numId = Number(id);
+      const p = await db.products.get(numId);
+      if (!p) {
+        showNotif("Data produk tidak ditemukan di database.", "error");
+        return;
+      }
+      document.getElementById("prod_id").value = String(p.id);
+      document.getElementById("prod_sku").value = p.sku_kode || "";
+      document.getElementById("prod_nama").value = p.nama_produk || "";
+      document.getElementById("prod_h_ritel").value = Number(p.harga_ritel_bungkus ?? 0);
+      document.getElementById("prod_h_grosir").value = Number(p.harga_grosir_bungkus ?? 0);
+      document.getElementById("prod_h_star").value = Number(p.harga_star_bungkus ?? 0);
+      document.getElementById("prod_bal_karton").value = Number(p.bal_per_karton ?? 10);
+      document.getElementById("prod_slop_bal").value = Number(p.slop_per_bal ?? 4);
+      document.getElementById("prod_bks_slop").value = Number(p.bungkus_per_slop ?? 20);
+      document.getElementById("formProduct").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     document.getElementById("formProduct").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        const rawId = document.getElementById("prod_id").value;
-        await MasterHelper.saveProduct({
-          id: rawId ? Number(rawId) : undefined,
-          sku_kode: document.getElementById("prod_sku").value,
-          nama_produk: document.getElementById("prod_nama").value,
-          harga_ritel_bungkus: document.getElementById("prod_h_ritel").value,
-          harga_grosir_bungkus: document.getElementById("prod_h_grosir").value,
-          harga_star_bungkus: document.getElementById("prod_h_star").value,
-          bal_per_karton: document.getElementById("prod_bal_karton").value,
-          slop_per_bal: document.getElementById("prod_slop_bal").value,
-          bungkus_per_slop: document.getElementById("prod_bks_slop").value,
-          status_aktif: "aktif"
-        });
+        const rawId = String(document.getElementById("prod_id").value || "").trim();
+        const numId = rawId ? Number(rawId) : null;
+        const existing = numId ? await db.products.get(numId) : null;
+
+        const payload = {
+          ...(existing || {}),
+          sku_kode: String(document.getElementById("prod_sku").value || "").trim().toUpperCase(),
+          nama_produk: String(document.getElementById("prod_nama").value || "").trim(),
+          harga_ritel_bungkus: Math.max(0, Number(document.getElementById("prod_h_ritel").value || 0)),
+          harga_grosir_bungkus: Math.max(0, Number(document.getElementById("prod_h_grosir").value || 0)),
+          harga_star_bungkus: Math.max(0, Number(document.getElementById("prod_h_star").value || 0)),
+          bal_per_karton: Math.max(1, Math.round(Number(document.getElementById("prod_bal_karton").value || 10))),
+          slop_per_bal: Math.max(1, Math.round(Number(document.getElementById("prod_slop_bal").value || 4))),
+          bungkus_per_slop: Math.max(1, Math.round(Number(document.getElementById("prod_bks_slop").value || 20))),
+          status_aktif: existing?.status_aktif || "aktif",
+          updated_at: new Date().toISOString()
+        };
+
+        if (!payload.sku_kode || !payload.nama_produk) {
+          throw new Error("SKU dan Nama Produk wajib diisi.");
+        }
+
+        if (numId && existing) {
+          await db.products.update(numId, payload);
+        } else if (numId) {
+          await db.products.put({ ...payload, id: numId });
+        } else {
+          await db.products.add({
+            ...payload,
+            created_at: new Date().toISOString()
+          });
+        }
+
         resetProductForm();
-        showNotif("Data produk tersimpan.");
         await refreshAllAdmin();
+        showNotif(`Produk "${payload.nama_produk}" berhasil diperbarui.`);
       } catch (err) {
-        showNotif(err.message, "error");
+        showNotif("Gagal menyimpan produk: " + err.message, "error");
       }
     });
 
