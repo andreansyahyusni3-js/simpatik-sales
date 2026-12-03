@@ -64,7 +64,7 @@
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
     <div id="notifBox" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- WIDGET OMZET BARANG KELUAR, KUNJUNGAN EC & UANG JALAN HARI INI -->
+    <!-- WIDGET OMZET BARANG KELUAR, KUNJUNGAN EC & UANG JALAN -->
     <section id="adminTopWidgets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
 
     <!-- TAB 1: MONITORING SHIFT, RINCIAN PER TOKO & TAMBAH/HAPUS PENJUALAN ADMIN -->
@@ -73,12 +73,15 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold">Audit Shift DJO, Effective Call (EC) & Ekspor Excel</h2>
-            <p class="text-xs text-slate-500">Persentase EC dihitung dari EC / Kunjungan Valid (termasuk kunjungan non-order valid).</p>
+            <p class="text-xs text-slate-500">Default tampil per tanggal perangkat; pilih <strong>Semua Tanggal</strong> untuk melihat seluruh omzet akumulasi.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterShiftTanggal" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="">Semua Tanggal</option>
+              <option value="__ALL__">Semua Tanggal (Semua Omzet)</option>
             </select>
+            <button id="btnResetTodayFilter" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              Hari Ini
+            </button>
             <button id="btnExportExcel" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
               Ekspor Excel (.xlsx)
             </button>
@@ -523,8 +526,18 @@
 
   <script>
     const TARGET_STORAGE_KEY = "simpatik_sfa_sales_targets_v1";
+    const ALL_DATES_VALUE = "__ALL__";
+
+    function getDeviceDateISO() {
+      const now = new Date();
+      const offsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+    }
+
     let currentAdmin = null;
     let selectedShiftId = null;
+    let selectedDateFilter = getDeviceDateISO();
+    let hasInitializedDateFilter = false;
     let cachedProducts = [];
     let cachedOutlets = [];
     let cachedUsers = [];
@@ -584,11 +597,14 @@
       document.getElementById("adm_sale_harga_bks").value = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
     }
 
-    async function renderAdminWidgets(allReports) {
-      const filterTgl = document.getElementById("filterShiftTanggal").value;
-      const targetReports = filterTgl
-        ? allReports.filter((r) => r.shift.tanggal === filterTgl)
-        : allReports;
+    function getFilteredReports(allReports, filterVal) {
+      if (!filterVal || filterVal === ALL_DATES_VALUE) return allReports;
+      return allReports.filter((r) => r.shift.tanggal === filterVal);
+    }
+
+    async function renderAdminWidgets(allReports, filterVal) {
+      const deviceToday = getDeviceDateISO();
+      const targetReports = getFilteredReports(allReports, filterVal);
 
       let totalBarangKeluar = 0;
       let totalEc = 0;
@@ -605,27 +621,32 @@
       }
 
       const ecPct = totalKunjunganValid > 0 ? ((totalEc / totalKunjunganValid) * 100).toFixed(1) : "0.0";
+      const scopeLabel = filterVal === ALL_DATES_VALUE
+        ? `Akumulasi semua tanggal (${allReports.length} shift)`
+        : filterVal === deviceToday
+          ? `Tanggal perangkat (${deviceToday})`
+          : `Tanggal ${filterVal}`;
 
       document.getElementById("adminTopWidgets").innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Total Barang Keluar (Omzet Barang)</div>
           <div class="text-xl font-bold text-indigo-700 mt-1">${totalBarangKeluar.toLocaleString("id-ID")} Bungkus</div>
-          <div class="text-[11px] text-slate-400 mt-1">${filterTgl ? "Tanggal " + filterTgl : "Seluruh shift tercatat"}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${scopeLabel}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Efektifitas Kunjungan (EC Realistis)</div>
           <div class="text-xl font-bold text-blue-700 mt-1">${ecPct}% (${totalEc} / ${totalKunjunganValid})</div>
-          <div class="text-[11px] text-slate-400 mt-1">Termasuk kunjungan tanpa order valid</div>
+          <div class="text-[11px] text-slate-400 mt-1">${scopeLabel}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold text-slate-500">Total Omzet Bersih</div>
+          <div class="text-xs font-semibold text-slate-500">${filterVal === ALL_DATES_VALUE ? "Total Semua Omzet Bersih" : "Omzet Bersih Harian"}</div>
           <div class="text-xl font-bold text-emerald-700 mt-1">${fmtRp(totalOmzet)}</div>
-          <div class="text-[11px] text-slate-400 mt-1">Setelah potong diskon per bungkus</div>
+          <div class="text-[11px] text-slate-400 mt-1">${scopeLabel}</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Total Sisa Uang Jalan (Estafet)</div>
           <div class="text-xl font-bold text-amber-700 mt-1">${fmtRp(totalSisaUj)}</div>
-          <div class="text-[11px] text-slate-400 mt-1">Siap diteruskan ke shift berikutnya</div>
+          <div class="text-[11px] text-slate-400 mt-1">${scopeLabel}</div>
         </div>
       `;
     }
@@ -833,6 +854,30 @@
       showNotif("Target Sales dihapus.");
     };
 
+    function buildDateFilterOptions(dates) {
+      const deviceToday = getDeviceDateISO();
+      const uniqueDates = [...new Set([deviceToday, ...dates].filter(Boolean))].sort((a, b) => b.localeCompare(a));
+
+      if (!hasInitializedDateFilter) {
+        selectedDateFilter = deviceToday;
+        hasInitializedDateFilter = true;
+      } else if (selectedDateFilter !== ALL_DATES_VALUE && !uniqueDates.includes(selectedDateFilter)) {
+        selectedDateFilter = deviceToday;
+      }
+
+      const selDate = document.getElementById("filterShiftTanggal");
+      const optionsHtml = [
+        ...uniqueDates.map((d) => {
+          const suffix = d === deviceToday ? " (Hari Ini — Perangkat)" : "";
+          return `<option value="${d}">${d}${suffix}</option>`;
+        }),
+        `<option value="${ALL_DATES_VALUE}">Semua Tanggal (Semua Omzet)</option>`
+      ];
+
+      selDate.innerHTML = optionsHtml.join("");
+      selDate.value = selectedDateFilter;
+    }
+
     async function refreshAllAdmin() {
       cachedProducts = await db.products.toArray();
       cachedOutlets = await db.outlets.toArray();
@@ -851,11 +896,8 @@
         if (rep) allReports.push(rep);
       }
 
-      const dates = [...new Set(cachedShifts.map((s) => s.tanggal).filter(Boolean))];
-      const selDate = document.getElementById("filterShiftTanggal");
-      const prevDate = selDate.value;
-      selDate.innerHTML = `<option value="">Semua Tanggal</option>` + dates.map((d) => `<option value="${d}">${d}</option>`).join("");
-      if (dates.includes(prevDate)) selDate.value = prevDate;
+      const dates = cachedShifts.map((s) => s.tanggal).filter(Boolean);
+      buildDateFilterOptions(dates);
 
       const selBbmDjo = document.getElementById("filterBbmDjo");
       const prevBbmDjo = selBbmDjo.value;
@@ -870,13 +912,14 @@
       document.getElementById("out_djo").innerHTML = `<option value="">-- Non-DJO --</option>` +
         djos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("");
 
-      await renderAdminWidgets(allReports);
+      await renderAdminWidgets(allReports, selectedDateFilter);
       await renderAdminExpenseLog(allReports);
       renderTargetsTable();
 
-      const filteredReports = selDate.value
-        ? allReports.filter((r) => r.shift.tanggal === selDate.value)
-        : allReports;
+      const filteredReports = getFilteredReports(allReports, selectedDateFilter);
+      const emptyMessage = selectedDateFilter === ALL_DATES_VALUE
+        ? "Belum ada shift DJO tercatat."
+        : `Belum ada shift DJO pada tanggal ${selectedDateFilter}. Pilih <strong>Semua Tanggal (Semua Omzet)</strong> untuk melihat seluruh riwayat.`;
 
       document.getElementById("tbodyShifts").innerHTML = filteredReports.map((r) => {
         const s = r.shift;
@@ -898,7 +941,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8" class="py-4 text-center text-slate-400">Belum ada shift DJO.</td></tr>`;
+      }).join("") || `<tr><td colspan="8" class="py-4 text-center text-slate-400">${emptyMessage}</td></tr>`;
 
       if (selectedShiftId) {
         const stillExists = cachedShifts.some((s) => Number(s.id) === Number(selectedShiftId));
@@ -987,7 +1030,16 @@
       `).join("");
     }
 
-    document.getElementById("filterShiftTanggal").addEventListener("change", refreshAllAdmin);
+    document.getElementById("filterShiftTanggal").addEventListener("change", async (e) => {
+      selectedDateFilter = e.target.value;
+      await refreshAllAdmin();
+    });
+
+    document.getElementById("btnResetTodayFilter").addEventListener("click", async () => {
+      selectedDateFilter = getDeviceDateISO();
+      await refreshAllAdmin();
+    });
+
     document.getElementById("filterBbmDjo").addEventListener("change", async () => {
       const reports = [];
       for (const s of cachedShifts) {
@@ -1282,10 +1334,13 @@
     });
 
     document.getElementById("btnExportExcel").addEventListener("click", async () => {
+      const targetReports = getFilteredReports(
+        await Promise.all(cachedShifts.map((s) => SalesApp.getShiftReport(s.id))).then((arr) => arr.filter(Boolean)),
+        selectedDateFilter
+      );
       const rows = [];
-      for (const s of cachedShifts) {
-        const rep = await SalesApp.getShiftReport(s.id);
-        if (!rep) continue;
+      for (const rep of targetReports) {
+        const s = rep.shift;
         const u = cachedUsers.find((x) => Number(x.id) === Number(s.sales_id));
         for (const tx of rep.txs) {
           for (const it of tx.items || []) {
@@ -1307,10 +1362,11 @@
           }
         }
       }
-      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Info: "Belum ada transaksi" }]);
+      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Info: "Belum ada transaksi pada filter aktif" }]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Audit_SIMPATIK_SFA");
-      XLSX.writeFile(wb, `SIMPATIK_SFA_Audit_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const suffix = selectedDateFilter === ALL_DATES_VALUE ? "Semua" : selectedDateFilter;
+      XLSX.writeFile(wb, `SIMPATIK_SFA_Audit_${suffix}.xlsx`);
     });
 
     document.getElementById("btnLogout").addEventListener("click", () => AuthHelper.logout());
