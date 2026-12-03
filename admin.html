@@ -72,7 +72,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold">Audit Shift DJO, Effective Call (EC) & Ekspor Excel</h2>
+            <h2 class="text-base font-bold">Monitoring Laporan & Audit Shift DJO</h2>
             <p class="text-xs text-slate-500">Default tampil per tanggal perangkat; pilih <strong>Semua Tanggal</strong> untuk melihat seluruh omzet akumulasi.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -87,6 +87,9 @@
             </button>
           </div>
         </div>
+
+        <!-- RINGKASAN MONITORING LAPORAN -->
+        <div id="monitoringStatusBar" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
@@ -475,12 +478,31 @@
     <section id="atab-users" class="atab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-base font-bold">Pengguna / Sales</h2>
-        <form id="formUser" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <input id="usr_nama" required placeholder="Nama lengkap" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <input id="usr_username" required placeholder="Username login" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            + Tambah Sales
-          </button>
+        <form id="formUser" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <input id="usr_id" type="hidden" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap *</label>
+            <input id="usr_nama" required placeholder="Nama lengkap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Username Login *</label>
+            <input id="usr_username" required placeholder="Username login" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Role</label>
+            <select id="usr_role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="sales">sales</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveUser" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              + Tambah Pengguna
+            </button>
+            <button type="button" onclick="resetUserForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              Batal
+            </button>
+          </div>
         </form>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
@@ -488,7 +510,8 @@
               <tr class="border-b border-slate-200 text-slate-500">
                 <th class="py-2 pr-3">Nama</th>
                 <th class="py-2 pr-3">Username</th>
-                <th class="py-2">Role</th>
+                <th class="py-2 pr-3">Role</th>
+                <th class="py-2">Aksi</th>
               </tr>
             </thead>
             <tbody id="tbodyUsers" class="divide-y divide-slate-100"></tbody>
@@ -602,6 +625,32 @@
       return allReports.filter((r) => r.shift.tanggal === filterVal);
     }
 
+    function renderMonitoringStatusBar(filteredReports) {
+      const totalShift = filteredReports.length;
+      const aktifShift = filteredReports.filter((r) => r.shift.status_shift === "aktif").length;
+      const ditutupShift = totalShift - aktifShift;
+      const totalNota = filteredReports.reduce((acc, r) => acc + ((r.txs && r.txs.length) || 0), 0);
+
+      document.getElementById("monitoringStatusBar").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Laporan Shift Terfilter</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5">${totalShift} Laporan</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Status Shift (Aktif / Tutup)</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5">${aktifShift} Aktif • ${ditutupShift} Tutup</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Total Nota Tercakup</div>
+          <div class="text-sm font-bold text-blue-700 mt-0.5">${totalNota} Nota</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Mode Tampilan</div>
+          <div class="text-sm font-bold text-emerald-700 mt-0.5">${selectedDateFilter === ALL_DATES_VALUE ? "Semua Tanggal" : selectedDateFilter}</div>
+        </div>
+      `;
+    }
+
     async function renderAdminWidgets(allReports, filterVal) {
       const deviceToday = getDeviceDateISO();
       const targetReports = getFilteredReports(allReports, filterVal);
@@ -672,9 +721,14 @@
             <h3 class="text-base font-bold text-slate-900">Detail Shift ${s.kode_djo} — ${s.tanggal}</h3>
             <p class="text-xs text-slate-500">Sales: <strong>${salesUser?.nama || "Sales #" + s.sales_id}</strong> • Asisten: ${s.asisten_nama || "-"} • Mobil: ${rep.vehicle?.plat_nomor || "-"} • KM: ${s.km_awal} → ${s.km_akhir ?? "-"}</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.status_shift === "aktif" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">
-            Status: ${s.status_shift.toUpperCase()}
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.status_shift === "aktif" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">
+              Status: ${s.status_shift.toUpperCase()}
+            </span>
+            <button type="button" onclick="handleDeleteShiftAudit(${s.id})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+              Hapus Laporan Audit
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -769,6 +823,41 @@
         `;
       }).join("");
     }
+
+    window.handleDeleteShiftAudit = async (shiftId) => {
+      const numId = Number(shiftId);
+      const shift = await db.djo_shifts.get(numId);
+      if (!shift) {
+        showNotif("Laporan audit shift tidak ditemukan.", "error");
+        return;
+      }
+      if (!confirm(`Yakin hapus laporan audit shift ${shift.kode_djo} (${shift.tanggal})? Seluruh nota, biaya/BBM, kunjungan, dan retur pada shift ini akan ikut dihapus.`)) {
+        return;
+      }
+
+      try {
+        const tablesToClean = ["sales_transactions", "expense_logs", "visits", "returns", "mobile_stocks"];
+        for (const tblName of tablesToClean) {
+          if (db[tblName]) {
+            const matching = await db[tblName].filter((row) => Number(row.shift_id) === numId).toArray();
+            if (matching.length) {
+              await db[tblName].bulkDelete(matching.map((m) => m.id));
+            }
+          }
+        }
+        await db.djo_shifts.delete(numId);
+
+        if (Number(selectedShiftId) === numId) {
+          selectedShiftId = null;
+          document.getElementById("shiftAuditDetail").classList.add("hidden");
+        }
+
+        showNotif(`Laporan audit shift ${shift.kode_djo} (${shift.tanggal}) berhasil dihapus.`);
+        await refreshAllAdmin();
+      } catch (err) {
+        showNotif("Gagal menghapus laporan audit: " + err.message, "error");
+      }
+    };
 
     window.handleAdminDeleteSale = async (txId) => {
       if (!confirm("Yakin hapus nota penjualan ini? Stok mobil dan piutang toko akan disesuaikan otomatis.")) return;
@@ -917,6 +1006,8 @@
       renderTargetsTable();
 
       const filteredReports = getFilteredReports(allReports, selectedDateFilter);
+      renderMonitoringStatusBar(filteredReports);
+
       const emptyMessage = selectedDateFilter === ALL_DATES_VALUE
         ? "Belum ada shift DJO tercatat."
         : `Belum ada shift DJO pada tanggal ${selectedDateFilter}. Pilih <strong>Semua Tanggal (Semua Omzet)</strong> untuk melihat seluruh riwayat.`;
@@ -935,9 +1026,14 @@
             <td class="py-2 pr-3 text-emerald-700 font-bold">${fmtRp(r.keuangan.wajibSetorTunai)}</td>
             <td class="py-2 pr-3 text-amber-700 font-semibold">${fmtRp(r.keuangan.sisaUangJalan)}</td>
             <td class="py-2">
-              <button type="button" onclick="renderShiftDetailAudit(${s.id})" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer">
-                Rincian & Koreksi
-              </button>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="renderShiftDetailAudit(${s.id})" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer">
+                  Rincian & Koreksi
+                </button>
+                <button type="button" onclick="handleDeleteShiftAudit(${s.id})" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-semibold cursor-pointer">
+                  Hapus
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -1013,7 +1109,17 @@
         <tr>
           <td class="py-2 pr-3 font-semibold">${u.nama}</td>
           <td class="py-2 pr-3">${u.username}</td>
-          <td class="py-2 uppercase">${u.role}</td>
+          <td class="py-2 pr-3 uppercase">${u.role}</td>
+          <td class="py-2">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="editUser(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold cursor-pointer">
+                Ubah
+              </button>
+              <button type="button" onclick="deleteUser(${u.id})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-semibold cursor-pointer">
+                Hapus
+              </button>
+            </div>
+          </td>
         </tr>
       `).join("");
 
@@ -1287,17 +1393,103 @@
       }
     });
 
+    window.resetUserForm = () => {
+      document.getElementById("formUser").reset();
+      document.getElementById("usr_id").value = "";
+      document.getElementById("usr_role").value = "sales";
+      document.getElementById("btnSaveUser").textContent = "+ Tambah Pengguna";
+    };
+
+    window.editUser = async (id) => {
+      const numId = Number(id);
+      const u = await db.users.get(numId);
+      if (!u) {
+        showNotif("Data pengguna tidak ditemukan.", "error");
+        return;
+      }
+      document.getElementById("usr_id").value = String(u.id);
+      document.getElementById("usr_nama").value = u.nama || "";
+      document.getElementById("usr_username").value = u.username || "";
+      document.getElementById("usr_role").value = u.role || "sales";
+      document.getElementById("btnSaveUser").textContent = "Simpan Perubahan";
+      document.getElementById("formUser").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    window.deleteUser = async (id) => {
+      const numId = Number(id);
+      const u = await db.users.get(numId);
+      if (!u) {
+        showNotif("Pengguna tidak ditemukan.", "error");
+        return;
+      }
+      if (currentAdmin && Number(currentAdmin.id) === numId) {
+        showNotif("Akun admin yang sedang login tidak dapat dihapus.", "error");
+        return;
+      }
+      if (u.role === "admin") {
+        const adminCount = cachedUsers.filter((x) => x.role === "admin").length;
+        if (adminCount <= 1) {
+          showNotif("Minimal harus ada 1 akun admin tersisa.", "error");
+          return;
+        }
+      }
+      if (!confirm(`Yakin hapus pengguna "${u.nama}" (${u.username})?`)) return;
+
+      try {
+        await db.users.delete(numId);
+        if (String(document.getElementById("usr_id").value) === String(numId)) {
+          resetUserForm();
+        }
+        showNotif(`Pengguna "${u.nama}" berhasil dihapus.`);
+        await refreshAllAdmin();
+      } catch (err) {
+        showNotif("Gagal menghapus pengguna: " + err.message, "error");
+      }
+    };
+
     document.getElementById("formUser").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        await db.users.add({
-          nama: document.getElementById("usr_nama").value.trim(),
-          username: document.getElementById("usr_username").value.trim().toLowerCase(),
-          role: "sales",
-          status_aktif: "aktif"
-        });
-        e.target.reset();
-        showNotif("Akun Sales baru ditambahkan.");
+        const rawId = String(document.getElementById("usr_id").value || "").trim();
+        const numId = rawId ? Number(rawId) : null;
+        const existing = numId ? await db.users.get(numId) : null;
+
+        const nama = document.getElementById("usr_nama").value.trim();
+        const username = document.getElementById("usr_username").value.trim().toLowerCase();
+        const role = document.getElementById("usr_role").value || "sales";
+
+        if (!nama || !username) {
+          throw new Error("Nama lengkap dan username wajib diisi.");
+        }
+
+        const duplicate = cachedUsers.find(
+          (x) => String(x.username || "").toLowerCase() === username && Number(x.id) !== Number(numId || -1)
+        );
+        if (duplicate) {
+          throw new Error(`Username "${username}" sudah digunakan.`);
+        }
+
+        const payload = {
+          ...(existing || {}),
+          nama,
+          username,
+          role,
+          status_aktif: existing?.status_aktif || "aktif",
+          updated_at: new Date().toISOString()
+        };
+
+        if (numId && existing) {
+          await db.users.update(numId, payload);
+          showNotif(`Data pengguna "${nama}" berhasil diubah.`);
+        } else {
+          await db.users.add({
+            ...payload,
+            created_at: new Date().toISOString()
+          });
+          showNotif(`Pengguna "${nama}" berhasil ditambahkan.`);
+        }
+
+        resetUserForm();
         await refreshAllAdmin();
       } catch (err) {
         showNotif(err.message, "error");
