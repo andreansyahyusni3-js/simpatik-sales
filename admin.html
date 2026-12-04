@@ -21,10 +21,10 @@
         <p id="adminInfo" class="text-xs text-slate-500">Memuat sesi...</p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btnSyncSeed" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">
+        <button id="btnSyncSeed" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">
           Sinkronkan Seed Default
         </button>
-        <button id="btnLogout" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+        <button id="btnLogout" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white cursor-pointer">
           Keluar
         </button>
       </div>
@@ -33,28 +33,28 @@
     <!-- NAVIGASI BAR UTAMA ADMIN -->
     <nav class="border-t border-slate-100 bg-slate-50/90">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
-        <button data-atab="monitoring" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer">
+        <button data-atab="monitoring" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer">
           Monitoring, Rincian & Koreksi
         </button>
-        <button data-atab="bbm-uj" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="bbm-uj" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Laporan Uang Jalan & BBM
         </button>
-        <button data-atab="target" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="target" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Target Sales
         </button>
-        <button data-atab="djo" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="djo" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Master DJO
         </button>
-        <button data-atab="outlets" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="outlets" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Toko & GPS
         </button>
-        <button data-atab="products" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="products" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Produk & Satuan
         </button>
-        <button data-atab="vehicles" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="vehicles" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Armada & Servis
         </button>
-        <button data-atab="users" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
+        <button data-atab="users" type="button" class="atab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap cursor-pointer">
           Pengguna & Alasan
         </button>
       </div>
@@ -67,7 +67,7 @@
     <!-- WIDGET OMZET BARANG KELUAR, KUNJUNGAN EC & UANG JALAN -->
     <section id="adminTopWidgets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
 
-    <!-- TAB 1: MONITORING SHIFT, RINCIAN PER TOKO & TAMBAH/HAPUS PENJUALAN ADMIN -->
+    <!-- TAB 1: MONITORING SHIFT, RINCIAN PER TOKO & HAPUS PENJUALAN/AUDIT ADMIN -->
     <section id="atab-monitoring" class="atab-panel space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -82,7 +82,7 @@
             <button id="btnResetTodayFilter" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
               Hari Ini
             </button>
-            <button id="btnExportExcel" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <button id="btnExportExcel" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
               Ekspor Excel (.xlsx)
             </button>
           </div>
@@ -110,70 +110,20 @@
         </div>
       </div>
 
-      <!-- Detail Shift Terpilih: Rincian Barang Per Toko + Form Tambah Penjualan Admin + Hapus Nota -->
+      <!-- Detail Shift Terpilih: Rincian Barang Per Toko + Pemicu Modal Penjualan Admin + Hapus Nota -->
       <div id="shiftAuditDetail" class="hidden space-y-5">
         <div id="shiftAuditSummary" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
 
-        <!-- Form Admin Menambah Penjualan Pada Shift/Toko Terpilih -->
-        <div class="bg-white rounded-2xl border border-blue-200 p-5 shadow-sm space-y-3">
+        <!-- Rincian Barang Per Toko + Tombol Tambah Penjualan & Hapus Penjualan -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-blue-900">Tambah Penjualan Pada Shift / Toko Ini (Admin)</h3>
-              <p class="text-xs text-slate-500">Menambah nota penjualan, memotong stok mobil pada shift ini, dan mencatat kunjungan EC.</p>
+              <h3 class="text-base font-bold text-slate-800">Rincian Barang & Harga Per Toko (Kelola / Hapus Penjualan)</h3>
+              <p class="text-xs text-slate-500">Menampilkan barang yang diambil tiap toko, harga/bungkus, diskon, total bayar, dan tombol hapus nota (mengembalikan stok & piutang).</p>
             </div>
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-              <input id="chkAdminBypassStock" type="checkbox" class="rounded border-slate-300" />
-              Izinkan input meski melebihi sisa stok tercatat
-            </label>
-          </div>
-
-          <form id="formAdminAddSale" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-medium text-slate-600 mb-1">Toko *</label>
-              <select id="adm_sale_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
-            </div>
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
-              <select id="adm_sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Qty (Bungkus) *</label>
-              <input id="adm_sale_bungkus" type="number" min="1" required placeholder="Misal: 400" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Metode Bayar *</label>
-              <select id="adm_sale_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                <option value="cash">Cash</option>
-                <option value="transfer">Transfer</option>
-                <option value="kredit">Kredit</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Harga / Bungkus (Rp) *</label>
-              <input id="adm_sale_harga_bks" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Diskon / Bungkus (Rp)</label>
-              <input id="adm_sale_diskon_bks" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            </div>
-            <div class="lg:col-span-2">
-              <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Koreksi Admin</label>
-              <input id="adm_sale_catatan" placeholder="Contoh: Tambahan nota toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            </div>
-            <div class="lg:col-span-2 flex justify-end">
-              <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-                + Tambah Nota Penjualan
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Rincian Barang Per Toko + Tombol Hapus Penjualan -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <div>
-            <h3 class="text-base font-bold text-slate-800">Rincian Barang & Harga Per Toko (Kelola / Hapus Penjualan)</h3>
-            <p class="text-xs text-slate-500">Menampilkan barang yang diambil tiap toko, harga/bungkus, diskon, total bayar, dan tombol hapus nota (mengembalikan stok & piutang).</p>
+            <button type="button" onclick="openAdminAddSaleModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              + Tambah Nota Penjualan
+            </button>
           </div>
           <div id="adminOutletDetailContainer" class="space-y-3"></div>
         </div>
@@ -214,38 +164,15 @@
 
     <!-- TAB 3: PENGATURAN TARGET SALES -->
     <section id="atab-target" class="atab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div>
-        <h2 class="text-base font-bold">Atur Target Sales (Tampil di Aplikasi Sales)</h2>
-        <p class="text-xs text-slate-500">Target berlaku per Sales untuk tanggal tertentu (atau default harian bila tanggal dikosongkan).</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">Atur Target Sales (Tampil di Aplikasi Sales)</h2>
+          <p class="text-xs text-slate-500">Target berlaku per Sales untuk tanggal tertentu (atau default harian bila tanggal dikosongkan).</p>
+        </div>
+        <button type="button" onclick="openTargetModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          + Atur Target Sales
+        </button>
       </div>
-
-      <form id="formTargetSales" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Sales *</label>
-          <select id="tgt_sales_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal (Opsional)</label>
-          <input id="tgt_tanggal" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Target Kunjungan Valid</label>
-          <input id="tgt_kunjungan" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Target Barang (Bungkus)</label>
-          <input id="tgt_bungkus" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Target Omzet (Rp)</label>
-          <input id="tgt_omzet" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-5 flex justify-end">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            Simpan Target Sales
-          </button>
-        </div>
-      </form>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
@@ -266,20 +193,15 @@
 
     <!-- TAB 4: MASTER DJO -->
     <section id="atab-djo" class="atab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <h2 class="text-base font-bold">Master DJO</h2>
-      <form id="formDjo" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO *</label>
-          <input id="djo_kode" required placeholder="Contoh: DJO-03" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+          <h2 class="text-base font-bold">Master DJO</h2>
+          <p class="text-xs text-slate-500">Kelola rute/wilayah DJO dan status aktif/nonaktif.</p>
         </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nama / Wilayah DJO *</label>
-          <input id="djo_nama" required placeholder="Contoh: Rute Pasar Induk & Barat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-          Simpan DJO
+        <button type="button" onclick="openDjoModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          + Tambah DJO
         </button>
-      </form>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -297,50 +219,15 @@
 
     <!-- TAB 5: TOKO & GPS -->
     <section id="atab-outlets" class="atab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <h2 class="text-base font-bold">Master Toko / Outlet & Koordinat GPS</h2>
-      <form id="formOutlet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <input id="out_id" type="hidden" />
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
-          <input id="out_nama" required placeholder="Nama toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <h2 class="text-base font-bold">Master Toko / Outlet & Koordinat GPS</h2>
+          <p class="text-xs text-slate-500">Kelola data outlet, rute DJO, tier harga, limit kredit, dan koordinat GPS.</p>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO</label>
-          <select id="out_djo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
-          <select id="out_tier" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-            <option value="ritel">ritel</option>
-            <option value="grosir">grosir</option>
-            <option value="star_outlet">star_outlet</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Limit Kredit (Rp)</label>
-          <input id="out_limit_kredit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS</label>
-          <input id="out_lat" type="number" step="any" placeholder="-3.800000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS</label>
-          <input id="out_lng" type="number" step="any" placeholder="114.750000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div class="flex items-center gap-2 pb-1">
-          <input id="out_izinkan_kredit" type="checkbox" class="rounded border-slate-300" />
-          <label for="out_izinkan_kredit" class="text-xs font-medium text-slate-700">Izinkan Kredit</label>
-        </div>
-        <div class="flex gap-2">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            Simpan Toko
-          </button>
-          <button type="button" onclick="resetOutletForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-            Batal
-          </button>
-        </div>
-      </form>
+        <button type="button" onclick="openOutletModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          + Tambah Toko
+        </button>
+      </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
@@ -361,50 +248,15 @@
 
     <!-- TAB 6: PRODUK & SATUAN -->
     <section id="atab-products" class="atab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <h2 class="text-base font-bold">Master Produk & Harga Per Bungkus</h2>
-      <form id="formProduct" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-        <input id="prod_id" type="hidden" />
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">SKU *</label>
-          <input id="prod_sku" required placeholder="SKU-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <h2 class="text-base font-bold">Master Produk & Harga Per Bungkus</h2>
+          <p class="text-xs text-slate-500">Atur harga per bungkus berdasarkan tier dan rasio konversi karton/bal/slop/bungkus.</p>
         </div>
-        <div class="lg:col-span-2">
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Produk *</label>
-          <input id="prod_nama" required placeholder="Nama produk" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Harga Ritel / Bks *</label>
-          <input id="prod_h_ritel" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Harga Grosir / Bks *</label>
-          <input id="prod_h_grosir" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Harga Star / Bks *</label>
-          <input id="prod_h_star" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Bal / Karton</label>
-          <input id="prod_bal_karton" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Slop / Bal</label>
-          <input id="prod_slop_bal" type="number" min="1" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Bungkus / Slop</label>
-          <input id="prod_bks_slop" type="number" min="1" value="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div class="lg:col-span-3 flex justify-end gap-2">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            Simpan Produk
-          </button>
-          <button type="button" onclick="resetProductForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-            Batal
-          </button>
-        </div>
-      </form>
+        <button type="button" onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          + Tambah Produk
+        </button>
+      </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
@@ -425,38 +277,15 @@
 
     <!-- TAB 7: ARMADA & SERVIS -->
     <section id="atab-vehicles" class="atab-panel hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <h2 class="text-base font-bold">Master Kendaraan, Servis & Masa Berlaku Surat</h2>
-      <form id="formVehicle" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-        <input id="veh_id" type="hidden" />
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Plat Nomor *</label>
-          <input id="veh_plat" required placeholder="DA 1234 AB" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+          <h2 class="text-base font-bold">Master Kendaraan, Servis & Masa Berlaku Surat</h2>
+          <p class="text-xs text-slate-500">Pantau kilometer kendaraan, jadwal servis berikutnya, dan tanggal kedaluwarsa STNK/KIR.</p>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kendaraan *</label>
-          <input id="veh_nama" required placeholder="Gran Max Box" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">KM Terakhir</label>
-          <input id="veh_km" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Servis Berikutnya (KM)</label>
-          <input id="veh_srv_km" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Exp STNK / KIR</label>
-          <input id="veh_exp_stnk" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-5 flex justify-end gap-2">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-            Simpan Kendaraan
-          </button>
-          <button type="button" onclick="resetVehicleForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-            Batal
-          </button>
-        </div>
-      </form>
+        <button type="button" onclick="openVehicleModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          + Tambah Kendaraan
+        </button>
+      </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
@@ -477,33 +306,15 @@
     <!-- TAB 8: PENGGUNA & ALASAN TIDAK BELI -->
     <section id="atab-users" class="atab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold">Pengguna / Sales</h2>
-        <form id="formUser" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-          <input id="usr_id" type="hidden" />
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap *</label>
-            <input id="usr_nama" required placeholder="Nama lengkap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <h2 class="text-base font-bold">Pengguna / Sales</h2>
+            <p class="text-xs text-slate-500">Tambah, ubah, atau hapus akun sales dan admin.</p>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Username Login *</label>
-            <input id="usr_username" required placeholder="Username login" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Role</label>
-            <select id="usr_role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="sales">sales</option>
-              <option value="admin">admin</option>
-            </select>
-          </div>
-          <div class="flex gap-2">
-            <button id="btnSaveUser" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
-              + Tambah Pengguna
-            </button>
-            <button type="button" onclick="resetUserForm()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-              Batal
-            </button>
-          </div>
-        </form>
+          <button type="button" onclick="openUserModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            + Tambah Pengguna
+          </button>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
@@ -520,17 +331,15 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold">Alasan Tidak Beli (Validitas Kunjungan EC)</h2>
-        <form id="formReason" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <input id="rsn_label" required placeholder="Alasan tidak beli" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <label class="inline-flex items-center gap-1.5 text-xs">
-            <input id="rsn_valid" type="checkbox" checked class="rounded border-slate-300" />
-            Kunjungan Valid
-          </label>
-          <button type="submit" class="sm:col-span-3 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Alasan Tidak Beli (Validitas Kunjungan EC)</h2>
+            <p class="text-xs text-slate-500">Atur daftar alasan tidak order dan validitas kunjungannya.</p>
+          </div>
+          <button type="button" onclick="openReasonModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
             + Tambah Alasan
           </button>
-        </form>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
@@ -547,9 +356,425 @@
     </section>
   </main>
 
+  <!-- ==================== MODAL POP-UP FORMS ==================== -->
+
+  <!-- MODAL 1: TAMBAH PENJUALAN ADMIN -->
+  <div id="modalAdminAddSale" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalAdminAddSale')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-blue-900">Tambah Penjualan Pada Shift / Toko Ini (Admin)</h3>
+          <p class="text-xs text-slate-500">Menambah nota penjualan, memotong stok mobil pada shift ini, dan mencatat kunjungan EC.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalAdminAddSale')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formAdminAddSale" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Toko *</label>
+            <select id="adm_sale_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
+            <select id="adm_sale_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Qty (Bungkus) *</label>
+            <input id="adm_sale_bungkus" type="number" min="1" required placeholder="Misal: 400" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Metode Bayar *</label>
+            <select id="adm_sale_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="cash">Cash</option>
+              <option value="transfer">Transfer</option>
+              <option value="kredit">Kredit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Harga / Bungkus (Rp) *</label>
+            <input id="adm_sale_harga_bks" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Diskon / Bungkus (Rp)</label>
+            <input id="adm_sale_diskon_bks" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Koreksi Admin</label>
+            <input id="adm_sale_catatan" placeholder="Contoh: Tambahan nota toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pt-1">
+          <input id="chkAdminBypassStock" type="checkbox" class="rounded border-slate-300" />
+          Izinkan input meski melebihi sisa stok tercatat
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalAdminAddSale')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan Nota Penjualan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TARGET SALES -->
+  <div id="modalTargetSales" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalTargetSales')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Atur Target Sales</h3>
+          <p class="text-xs text-slate-500">Kosongkan tanggal untuk target default harian.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalTargetSales')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formTargetSales" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Sales *</label>
+            <select id="tgt_sales_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal (Opsional)</label>
+            <input id="tgt_tanggal" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Target Kunjungan Valid</label>
+            <input id="tgt_kunjungan" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Target Barang (Bungkus)</label>
+            <input id="tgt_bungkus" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Target Omzet (Rp)</label>
+            <input id="tgt_omzet" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalTargetSales')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan Target Sales
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MASTER DJO -->
+  <div id="modalDjo" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalDjo')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Tambah Master DJO</h3>
+          <p class="text-xs text-slate-500">Masukkan kode dan nama rute/wilayah DJO.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalDjo')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formDjo" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO *</label>
+          <input id="djo_kode" required placeholder="Contoh: DJO-03" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama / Wilayah DJO *</label>
+          <input id="djo_nama" required placeholder="Contoh: Rute Pasar Induk & Barat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalDjo')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan DJO
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TOKO & GPS -->
+  <div id="modalOutlet" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalOutlet')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modalOutletTitle" class="text-base font-bold text-slate-900">Form Toko / Outlet & GPS</h3>
+          <p class="text-xs text-slate-500">Atur informasi toko, rute DJO, tier harga, kredit, dan koordinat GPS.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalOutlet')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formOutlet" class="space-y-3">
+        <input id="out_id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
+            <input id="out_nama" required placeholder="Nama toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kode DJO</label>
+            <select id="out_djo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
+            <select id="out_tier" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="ritel">ritel</option>
+              <option value="grosir">grosir</option>
+              <option value="star_outlet">star_outlet</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Limit Kredit (Rp)</label>
+            <input id="out_limit_kredit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS</label>
+            <input id="out_lat" type="number" step="any" placeholder="-3.800000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS</label>
+            <input id="out_lng" type="number" step="any" placeholder="114.750000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input id="out_izinkan_kredit" type="checkbox" class="rounded border-slate-300" />
+          <label for="out_izinkan_kredit" class="text-xs font-medium text-slate-700">Izinkan Kredit</label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalOutlet')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan Toko
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PRODUK & SATUAN -->
+  <div id="modalProduct" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalProduct')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modalProductTitle" class="text-base font-bold text-slate-900">Form Produk & Harga Per Bungkus</h3>
+          <p class="text-xs text-slate-500">Isi harga per bungkus untuk setiap tier serta rasio konversi satuan.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalProduct')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formProduct" class="space-y-3">
+        <input id="prod_id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">SKU *</label>
+            <input id="prod_sku" required placeholder="SKU-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Produk *</label>
+            <input id="prod_nama" required placeholder="Nama produk" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Harga Ritel / Bks *</label>
+            <input id="prod_h_ritel" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Harga Grosir / Bks *</label>
+            <input id="prod_h_grosir" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Harga Star / Bks *</label>
+            <input id="prod_h_star" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Bal / Karton</label>
+            <input id="prod_bal_karton" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Slop / Bal</label>
+            <input id="prod_slop_bal" type="number" min="1" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Bungkus / Slop</label>
+            <input id="prod_bks_slop" type="number" min="1" value="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalProduct')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan Produk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ARMADA & SERVIS -->
+  <div id="modalVehicle" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalVehicle')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modalVehicleTitle" class="text-base font-bold text-slate-900">Form Kendaraan & Servis</h3>
+          <p class="text-xs text-slate-500">Simpan kilometer terakhir, jadwal servis berikutnya, dan masa berlaku STNK/KIR.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalVehicle')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formVehicle" class="space-y-3">
+        <input id="veh_id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Plat Nomor *</label>
+            <input id="veh_plat" required placeholder="DA 1234 AB" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Kendaraan *</label>
+            <input id="veh_nama" required placeholder="Gran Max Box" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">KM Terakhir</label>
+            <input id="veh_km" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Servis Berikutnya (KM)</label>
+            <input id="veh_srv_km" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Exp STNK / KIR</label>
+            <input id="veh_exp_stnk" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalVehicle')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Simpan Kendaraan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: PENGGUNA (TAMBAH / UBAH) -->
+  <div id="modalUser" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalUser')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modalUserTitle" class="text-base font-bold text-slate-900">Tambah Pengguna</h3>
+          <p class="text-xs text-slate-500">Atur nama lengkap, username login, dan role pengguna.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalUser')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formUser" class="space-y-3">
+        <input id="usr_id" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap *</label>
+          <input id="usr_nama" required placeholder="Nama lengkap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Username Login *</label>
+          <input id="usr_username" required placeholder="Username login" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Role</label>
+          <select id="usr_role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="sales">sales</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalUser')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button id="btnSaveUser" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            + Tambah Pengguna
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 8: ALASAN TIDAK BELI -->
+  <div id="modalReason" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalReason')">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Tambah Alasan Tidak Beli</h3>
+          <p class="text-xs text-slate-500">Tentukan label alasan dan apakah dihitung kunjungan valid.</p>
+        </div>
+        <button type="button" onclick="closeModal('modalReason')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formReason" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Alasan Tidak Beli *</label>
+          <input id="rsn_label" required placeholder="Contoh: Toko tutup / stok masih ada" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer pt-1">
+          <input id="rsn_valid" type="checkbox" checked class="rounded border-slate-300" />
+          Hitung sebagai Kunjungan Valid
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modalReason')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+            + Tambah Alasan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const TARGET_STORAGE_KEY = "simpatik_sfa_sales_targets_v1";
     const ALL_DATES_VALUE = "__ALL__";
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function handleBackdropClose(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll("[id^='modal']").forEach((m) => {
+          if (!m.classList.contains("hidden")) closeModal(m.id);
+        });
+      }
+    });
 
     function getDeviceDateISO() {
       const now = new Date();
@@ -619,6 +844,25 @@
       if (!outlet || !prod) return;
       document.getElementById("adm_sale_harga_bks").value = PricingHelper.getHargaPerBungkus(prod, outlet.tier_harga);
     }
+
+    window.openAdminAddSaleModal = () => {
+      if (!selectedShiftId) {
+        showNotif("Pilih shift terlebih dahulu pada tabel monitoring.", "error");
+        return;
+      }
+      document.getElementById("adm_sale_outlet_id").innerHTML = cachedOutlets
+        .map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.tier_harga})</option>`)
+        .join("");
+      document.getElementById("adm_sale_product_id").innerHTML = cachedProducts
+        .map((pr) => `<option value="${pr.id}">${pr.sku_kode} — ${pr.nama_produk}</option>`)
+        .join("");
+      document.getElementById("adm_sale_bungkus").value = "";
+      document.getElementById("adm_sale_diskon_bks").value = "0";
+      document.getElementById("adm_sale_catatan").value = "";
+      document.getElementById("chkAdminBypassStock").checked = false;
+      syncAdminSalePriceDefault();
+      openModal("modalAdminAddSale");
+    };
 
     function getFilteredReports(allReports, filterVal) {
       if (!filterVal || filterVal === ALL_DATES_VALUE) return allReports;
@@ -754,14 +998,6 @@
           </div>
         </div>
       `;
-
-      document.getElementById("adm_sale_outlet_id").innerHTML = cachedOutlets
-        .map((o) => `<option value="${o.id}">${o.kode_toko} — ${o.nama_toko} (${o.tier_harga})</option>`)
-        .join("");
-      document.getElementById("adm_sale_product_id").innerHTML = cachedProducts
-        .map((pr) => `<option value="${pr.id}">${pr.sku_kode} — ${pr.nama_produk}</option>`)
-        .join("");
-      syncAdminSalePriceDefault();
 
       const detailContainer = document.getElementById("adminOutletDetailContainer");
       if (!rep.txs.length) {
@@ -908,6 +1144,14 @@
       `).join("");
     }
 
+    window.openTargetModal = () => {
+      document.getElementById("formTargetSales").reset();
+      document.getElementById("tgt_kunjungan").value = "0";
+      document.getElementById("tgt_bungkus").value = "0";
+      document.getElementById("tgt_omzet").value = "0";
+      openModal("modalTargetSales");
+    };
+
     function renderTargetsTable() {
       const list = getTargetsList();
       const tbody = document.getElementById("tbodyTargets");
@@ -941,6 +1185,17 @@
       saveTargetsList(list);
       renderTargetsTable();
       showNotif("Target Sales dihapus.");
+    };
+
+    window.openDjoModal = () => {
+      document.getElementById("formDjo").reset();
+      openModal("modalDjo");
+    };
+
+    window.openReasonModal = () => {
+      document.getElementById("formReason").reset();
+      document.getElementById("rsn_valid").checked = true;
+      openModal("modalReason");
     };
 
     function buildDateFilterOptions(dates) {
@@ -1185,9 +1440,7 @@
           }]
         });
 
-        document.getElementById("adm_sale_bungkus").value = "";
-        document.getElementById("adm_sale_diskon_bks").value = "0";
-        document.getElementById("adm_sale_catatan").value = "";
+        closeModal("modalAdminAddSale");
         showNotif(`Nota ${res.no_nota} berhasil ditambahkan oleh Admin (${fmtRp(res.total_tagihan)}).`);
         await refreshAllAdmin();
       } catch (err) {
@@ -1211,6 +1464,7 @@
       });
       saveTargetsList(list);
       renderTargetsTable();
+      closeModal("modalTargetSales");
       showNotif("Target Sales tersimpan dan akan tampil di aplikasi Sales.");
     });
 
@@ -1223,6 +1477,7 @@
           status_aktif: "aktif"
         });
         e.target.reset();
+        closeModal("modalDjo");
         showNotif("Master DJO tersimpan.");
         await refreshAllAdmin();
       } catch (err) {
@@ -1241,9 +1496,12 @@
       await refreshAllAdmin();
     };
 
-    window.resetOutletForm = () => {
+    window.openOutletModal = () => {
       document.getElementById("formOutlet").reset();
       document.getElementById("out_id").value = "";
+      document.getElementById("out_limit_kredit").value = "0";
+      document.getElementById("modalOutletTitle").textContent = "Tambah Toko / Outlet & GPS";
+      openModal("modalOutlet");
     };
 
     window.editOutlet = async (id) => {
@@ -1257,6 +1515,8 @@
       document.getElementById("out_lat").value = o.lat ?? "";
       document.getElementById("out_lng").value = o.lng ?? "";
       document.getElementById("out_izinkan_kredit").checked = Boolean(o.izinkan_kredit);
+      document.getElementById("modalOutletTitle").textContent = `Edit Toko — ${o.nama_toko}`;
+      openModal("modalOutlet");
     };
 
     document.getElementById("formOutlet").addEventListener("submit", async (e) => {
@@ -1276,7 +1536,7 @@
           izinkan_kredit: document.getElementById("out_izinkan_kredit").checked,
           status_toko: "aktif"
         });
-        resetOutletForm();
+        closeModal("modalOutlet");
         showNotif("Data toko tersimpan.");
         await refreshAllAdmin();
       } catch (err) {
@@ -1284,12 +1544,14 @@
       }
     });
 
-    window.resetProductForm = () => {
+    window.openProductModal = () => {
       document.getElementById("formProduct").reset();
       document.getElementById("prod_id").value = "";
       document.getElementById("prod_bal_karton").value = 10;
       document.getElementById("prod_slop_bal").value = 4;
       document.getElementById("prod_bks_slop").value = 20;
+      document.getElementById("modalProductTitle").textContent = "Tambah Produk & Harga Per Bungkus";
+      openModal("modalProduct");
     };
 
     window.editProduct = async (id) => {
@@ -1308,7 +1570,8 @@
       document.getElementById("prod_bal_karton").value = Number(p.bal_per_karton ?? 10);
       document.getElementById("prod_slop_bal").value = Number(p.slop_per_bal ?? 4);
       document.getElementById("prod_bks_slop").value = Number(p.bungkus_per_slop ?? 20);
-      document.getElementById("formProduct").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("modalProductTitle").textContent = `Edit Produk — ${p.nama_produk}`;
+      openModal("modalProduct");
     };
 
     document.getElementById("formProduct").addEventListener("submit", async (e) => {
@@ -1347,7 +1610,7 @@
           });
         }
 
-        resetProductForm();
+        closeModal("modalProduct");
         await refreshAllAdmin();
         showNotif(`Produk "${payload.nama_produk}" berhasil diperbarui.`);
       } catch (err) {
@@ -1355,9 +1618,13 @@
       }
     });
 
-    window.resetVehicleForm = () => {
+    window.openVehicleModal = () => {
       document.getElementById("formVehicle").reset();
       document.getElementById("veh_id").value = "";
+      document.getElementById("veh_km").value = "0";
+      document.getElementById("veh_srv_km").value = "0";
+      document.getElementById("modalVehicleTitle").textContent = "Tambah Kendaraan & Servis";
+      openModal("modalVehicle");
     };
 
     window.editVehicle = async (id) => {
@@ -1369,6 +1636,8 @@
       document.getElementById("veh_km").value = v.km_terakhir || 0;
       document.getElementById("veh_srv_km").value = v.servis_berikutnya_km || 0;
       document.getElementById("veh_exp_stnk").value = v.exp_stnk || "";
+      document.getElementById("modalVehicleTitle").textContent = `Edit Kendaraan — ${v.plat_nomor}`;
+      openModal("modalVehicle");
     };
 
     document.getElementById("formVehicle").addEventListener("submit", async (e) => {
@@ -1385,7 +1654,7 @@
           exp_stnk: document.getElementById("veh_exp_stnk").value || "",
           status_aktif: "aktif"
         });
-        resetVehicleForm();
+        closeModal("modalVehicle");
         showNotif("Data kendaraan tersimpan.");
         await refreshAllAdmin();
       } catch (err) {
@@ -1393,11 +1662,13 @@
       }
     });
 
-    window.resetUserForm = () => {
+    window.openUserModal = () => {
       document.getElementById("formUser").reset();
       document.getElementById("usr_id").value = "";
       document.getElementById("usr_role").value = "sales";
+      document.getElementById("modalUserTitle").textContent = "Tambah Pengguna";
       document.getElementById("btnSaveUser").textContent = "+ Tambah Pengguna";
+      openModal("modalUser");
     };
 
     window.editUser = async (id) => {
@@ -1411,8 +1682,9 @@
       document.getElementById("usr_nama").value = u.nama || "";
       document.getElementById("usr_username").value = u.username || "";
       document.getElementById("usr_role").value = u.role || "sales";
+      document.getElementById("modalUserTitle").textContent = `Ubah Pengguna — ${u.nama}`;
       document.getElementById("btnSaveUser").textContent = "Simpan Perubahan";
-      document.getElementById("formUser").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      openModal("modalUser");
     };
 
     window.deleteUser = async (id) => {
@@ -1438,7 +1710,7 @@
       try {
         await db.users.delete(numId);
         if (String(document.getElementById("usr_id").value) === String(numId)) {
-          resetUserForm();
+          closeModal("modalUser");
         }
         showNotif(`Pengguna "${u.nama}" berhasil dihapus.`);
         await refreshAllAdmin();
@@ -1489,7 +1761,7 @@
           showNotif(`Pengguna "${nama}" berhasil ditambahkan.`);
         }
 
-        resetUserForm();
+        closeModal("modalUser");
         await refreshAllAdmin();
       } catch (err) {
         showNotif(err.message, "error");
@@ -1505,6 +1777,7 @@
           status_aktif: "aktif"
         });
         e.target.reset();
+        closeModal("modalReason");
         showNotif("Alasan tidak beli ditambahkan.");
         await refreshAllAdmin();
       } catch (err) {
