@@ -218,8 +218,8 @@
             <select id="sh_kode_djo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kendaraan *</label>
-            <select id="sh_vehicle_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kendaraan</label>
+            <select id="sh_vehicle_id" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Asisten / Kenek</label>
@@ -279,7 +279,6 @@
           </div>
         </div>
 
-        <!-- SUB-PANEL TAMBAH PRODUK KE KERANJANG -->
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
           <div class="text-xs font-bold text-slate-700">Tambah Produk ke Keranjang</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
@@ -313,7 +312,6 @@
           </div>
         </div>
 
-        <!-- DAFTAR KERANJANG NOTA AKTIF -->
         <div class="rounded-xl border border-slate-200 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-800">Keranjang Nota Aktif</span>
@@ -675,7 +673,6 @@
       }
     });
 
-    // Perbaikan error: pastikan MasterHelper.getSalesTarget selalu tersedia sebagai fungsi
     window.MasterHelper = window.MasterHelper || {};
     if (typeof window.MasterHelper.getSalesTarget !== "function") {
       window.MasterHelper.getSalesTarget = async function (salesId, tanggal) {
@@ -887,9 +884,10 @@
         : `<option value="DJO-01">DJO-01 — Rute Utama</option>`;
 
       const vehicles = db.vehicles ? await db.vehicles.toArray() : [];
-      document.getElementById("sh_vehicle_id").innerHTML = vehicles.length
-        ? vehicles.map((v) => `<option value="${v.id}">${v.plat_nomor} — ${v.nama_kendaraan}</option>`).join("")
-        : `<option value="1">Armada Default</option>`;
+      const validVehicles = vehicles.filter((v) => v && v.id !== undefined && v.id !== null && Number.isFinite(Number(v.id)));
+      document.getElementById("sh_vehicle_id").innerHTML = validVehicles.length
+        ? validVehicles.map((v) => `<option value="${Number(v.id)}">${v.plat_nomor || "ARM"} — ${v.nama_kendaraan || "Kendaraan"}</option>`).join("")
+        : `<option value="">-- Tanpa Armada Terdaftar --</option>`;
 
       document.getElementById("sh_asisten").value = "";
       document.getElementById("sh_km_awal").value = "0";
@@ -958,6 +956,34 @@
       openModal("modalCloseShift");
     };
 
+    async function createShiftFallback(payload) {
+      const shiftId = await db.djo_shifts.add({
+        sales_id: Number(payload.sales_id),
+        tanggal: payload.tanggal,
+        kode_djo: payload.kode_djo,
+        vehicle_id: payload.vehicle_id,
+        asisten_nama: payload.asisten_nama || "",
+        km_awal: Number(payload.km_awal || 0),
+        uang_jalan_awal: Number(payload.uang_jalan_awal || 0),
+        status_shift: "aktif",
+        opened_at: new Date().toISOString()
+      });
+
+      if (db.mobile_stocks && Array.isArray(cachedProducts) && cachedProducts.length) {
+        const stockRows = cachedProducts.map((p) => ({
+          shift_id: Number(shiftId),
+          product_id: Number(p.id),
+          nama_produk: p.nama_produk || "",
+          stok_awal_bungkus: 0,
+          stok_keluar_bungkus: 0,
+          stok_retur_masuk_bungkus: 0,
+          sisa_bungkus: 0
+        }));
+        await db.mobile_stocks.bulkAdd(stockRows);
+      }
+      return shiftId;
+    }
+
     async function refreshSalesDashboard() {
       cachedProducts = db.products ? await db.products.toArray() : [];
       cachedOutlets = db.outlets ? await db.outlets.toArray() : [];
@@ -969,8 +995,13 @@
       activeShift = shifts[0] || null;
       activeReport = null;
 
-      if (activeShift && window.SalesApp && typeof SalesApp.getShiftReport === "function") {
-        activeReport = await SalesApp.getShiftReport(activeShift.id);
+      if (activeShift && activeShift.id !== undefined && activeShift.id !== null && window.SalesApp && typeof SalesApp.getShiftReport === "function") {
+        try {
+          activeReport = await SalesApp.getShiftReport(Number(activeShift.id));
+        } catch (repErr) {
+          console.warn("Fallback getShiftReport:", repErr);
+          activeReport = null;
+        }
       }
 
       const badgeEl = document.getElementById("badgeShiftStatus");
@@ -1050,12 +1081,10 @@
       const returns = activeReport?.returns || [];
       const vrCombined = [
         ...visits.map((v) => ({
-          waktu: v.created_at || "",
           judul: `${v.nama_toko || "Toko"} — ${v.status_kunjungan || "Kunjungan"}`,
           sub: v.alasan_label || v.catatan || "Tercatat"
         })),
         ...returns.map((r) => ({
-          waktu: r.created_at || "",
           judul: `Retur ${r.nama_produk || "Produk"} (${r.qty_bungkus} bks)`,
           sub: `${r.nama_toko || "Toko"} • ${r.jenis_penyelesaian || "retur"}`
         }))
@@ -1141,29 +1170,35 @@
     document.getElementById("formOpenShift").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        if (typeof SalesApp.openShift === "function") {
-          await SalesApp.openShift({
-            sales_id: currentUser.id,
-            tanggal: document.getElementById("sh_tanggal").value,
-            kode_djo: document.getElementById("sh_kode_djo").value,
-            vehicle_id: Number(document.getElementById("sh_vehicle_id").value),
-            asisten_nama: document.getElementById("sh_asisten").value.trim(),
-            km_awal: Number(document.getElementById("sh_km_awal").value || 0),
-            uang_jalan_awal: Number(document.getElementById("sh_uang_jalan").value || 0)
-          });
+        const rawVehicleVal = document.getElementById("sh_vehicle_id").value;
+        const parsedVehicleId = rawVehicleVal !== "" ? Number(rawVehicleVal) : NaN;
+        const safeVehicleId = Number.isFinite(parsedVehicleId) && parsedVehicleId > 0 ? parsedVehicleId : null;
+
+        const payload = {
+          sales_id: Number(currentUser.id),
+          tanggal: document.getElementById("sh_tanggal").value || getDeviceDateISO(),
+          kode_djo: document.getElementById("sh_kode_djo").value || "DJO-01",
+          vehicle_id: safeVehicleId,
+          asisten_nama: document.getElementById("sh_asisten").value.trim(),
+          km_awal: Math.max(0, Number(document.getElementById("sh_km_awal").value || 0)),
+          uang_jalan_awal: Math.max(0, Number(document.getElementById("sh_uang_jalan").value || 0))
+        };
+
+        if (window.SalesApp && typeof SalesApp.openShift === "function") {
+          try {
+            await SalesApp.openShift(payload);
+          } catch (innerErr) {
+            const msg = String(innerErr?.message || innerErr || "");
+            if (msg.includes("IDBKeyRange") || msg.includes("not a valid key")) {
+              await createShiftFallback(payload);
+            } else {
+              throw innerErr;
+            }
+          }
         } else {
-          await db.djo_shifts.add({
-            sales_id: currentUser.id,
-            tanggal: document.getElementById("sh_tanggal").value,
-            kode_djo: document.getElementById("sh_kode_djo").value,
-            vehicle_id: Number(document.getElementById("sh_vehicle_id").value),
-            asisten_nama: document.getElementById("sh_asisten").value.trim(),
-            km_awal: Number(document.getElementById("sh_km_awal").value || 0),
-            uang_jalan_awal: Number(document.getElementById("sh_uang_jalan").value || 0),
-            status_shift: "aktif",
-            opened_at: new Date().toISOString()
-          });
+          await createShiftFallback(payload);
         }
+
         closeModal("modalOpenShift");
         showNotif("Shift DJO berhasil dibuka.");
         await refreshSalesDashboard();
@@ -1181,19 +1216,19 @@
         }
 
         const res = await SalesApp.recordSale({
-          shift_id: activeShift.id,
+          shift_id: Number(activeShift.id),
           outlet_id: Number(document.getElementById("sale_outlet_id").value),
-          sales_id: currentUser.id,
-          vehicle_id: activeShift.vehicle_id,
+          sales_id: Number(currentUser.id),
+          vehicle_id: activeShift.vehicle_id ? Number(activeShift.vehicle_id) : null,
           kode_djo: activeShift.kode_djo,
           tanggal: activeShift.tanggal,
           metode_bayar: document.getElementById("sale_metode").value,
           catatan: document.getElementById("sale_catatan").value.trim(),
           items: cartItems.map((it) => ({
-            product_id: it.product_id,
-            harga_per_bungkus: it.harga_per_bungkus,
-            diskon_per_bungkus: it.diskon_per_bungkus,
-            qtyObj: { bungkus: it.qty_bungkus }
+            product_id: Number(it.product_id),
+            harga_per_bungkus: Number(it.harga_per_bungkus),
+            diskon_per_bungkus: Number(it.diskon_per_bungkus),
+            qtyObj: { bungkus: Number(it.qty_bungkus) }
           }))
         });
 
@@ -1260,11 +1295,11 @@
         const reason = cachedReasons.find((r) => Number(r.id) === reasonId);
         const isPindah = document.getElementById("no_ord_pindah").checked;
 
-        if (typeof SalesApp.recordVisit === "function") {
+        if (window.SalesApp && typeof SalesApp.recordVisit === "function") {
           await SalesApp.recordVisit({
-            shift_id: activeShift.id,
+            shift_id: Number(activeShift.id),
             outlet_id: outletId,
-            sales_id: currentUser.id,
+            sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             reason_id: reasonId,
@@ -1273,10 +1308,10 @@
           });
         } else {
           await db.visits.add({
-            shift_id: activeShift.id,
+            shift_id: Number(activeShift.id),
             outlet_id: outletId,
             nama_toko: outlet?.nama_toko || "",
-            sales_id: currentUser.id,
+            sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             status_kunjungan: isPindah ? "pindah_jadwal" : "no_order",
@@ -1298,12 +1333,12 @@
       e.preventDefault();
       try {
         if (!requireActiveShift()) return;
-        if (typeof SalesApp.recordReturn === "function") {
+        if (window.SalesApp && typeof SalesApp.recordReturn === "function") {
           await SalesApp.recordReturn({
-            shift_id: activeShift.id,
+            shift_id: Number(activeShift.id),
             outlet_id: Number(document.getElementById("ret_outlet_id").value),
             product_id: Number(document.getElementById("ret_product_id").value),
-            sales_id: currentUser.id,
+            sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             qty_bungkus: Number(document.getElementById("ret_bungkus").value || 0),
@@ -1314,7 +1349,7 @@
           const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("ret_outlet_id").value));
           const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("ret_product_id").value));
           await db.returns.add({
-            shift_id: activeShift.id,
+            shift_id: Number(activeShift.id),
             outlet_id: outlet?.id,
             nama_toko: outlet?.nama_toko || "",
             product_id: prod?.id,
@@ -1338,10 +1373,10 @@
       try {
         if (!requireActiveShift()) return;
         const nominal = Number(document.getElementById("exp_nominal").value || 0);
-        if (typeof SalesApp.recordExpense === "function") {
+        if (window.SalesApp && typeof SalesApp.recordExpense === "function") {
           await SalesApp.recordExpense({
-            shift_id: activeShift.id,
-            sales_id: currentUser.id,
+            shift_id: Number(activeShift.id),
+            sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             nama_biaya: document.getElementById("exp_nama").value.trim(),
@@ -1354,8 +1389,8 @@
           });
         } else {
           await db.expense_logs.add({
-            shift_id: activeShift.id,
-            sales_id: currentUser.id,
+            shift_id: Number(activeShift.id),
+            sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             nama_biaya: document.getElementById("exp_nama").value.trim(),
@@ -1385,9 +1420,9 @@
         const nominal = Number(document.getElementById("crd_nominal").value || 0);
         if (!outletId || nominal <= 0) throw new Error("Pilih toko dan nominal pembayaran yang valid.");
 
-        if (typeof SalesApp.payCredit === "function") {
+        if (window.SalesApp && typeof SalesApp.payCredit === "function") {
           await SalesApp.payCredit({
-            shift_id: activeShift.id,
+            shift_id: Number(activeShift.id),
             outlet_id: outletId,
             nominal,
             metode_bayar: document.getElementById("crd_metode").value
@@ -1414,10 +1449,10 @@
         const kmAkhir = Number(document.getElementById("cls_km_akhir").value || 0);
         const catatan = document.getElementById("cls_catatan").value.trim();
 
-        if (typeof SalesApp.closeShift === "function") {
-          await SalesApp.closeShift(activeShift.id, { km_akhir: kmAkhir, catatan });
+        if (window.SalesApp && typeof SalesApp.closeShift === "function") {
+          await SalesApp.closeShift(Number(activeShift.id), { km_akhir: kmAkhir, catatan });
         } else {
-          await db.djo_shifts.update(activeShift.id, {
+          await db.djo_shifts.update(Number(activeShift.id), {
             km_akhir: kmAkhir,
             catatan_tutup: catatan,
             status_shift: "ditutup",
