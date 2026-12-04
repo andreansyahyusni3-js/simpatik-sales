@@ -725,6 +725,19 @@
       btn.addEventListener("click", () => activateSalesTab(btn.dataset.stab));
     });
 
+    function isShiftOpenRecord(shift) {
+      if (!shift || shift.closed_at) return false;
+      const st = String(shift.status_shift ?? shift.status ?? "aktif").toLowerCase().trim();
+      return st === "aktif" || st === "open" || st === "active";
+    }
+
+    function matchesSalesUser(shift, user) {
+      if (!shift || !user) return false;
+      const sId = shift.sales_id ?? shift.user_id ?? shift.salesId;
+      if (sId === undefined || sId === null || sId === "") return true;
+      return Number(sId) === Number(user.id) || String(sId) === String(user.id) || String(sId) === String(user.username);
+    }
+
     function requireActiveShift() {
       if (!activeShift) {
         showNotif("Belum ada shift aktif. Silakan buka shift DJO terlebih dahulu.", "error");
@@ -956,22 +969,36 @@
       openModal("modalCloseShift");
     };
 
-    async function createShiftFallback(payload) {
-      const shiftId = await db.djo_shifts.add({
-        sales_id: Number(payload.sales_id),
-        tanggal: payload.tanggal,
-        kode_djo: payload.kode_djo,
-        vehicle_id: payload.vehicle_id,
-        asisten_nama: payload.asisten_nama || "",
-        km_awal: Number(payload.km_awal || 0),
-        uang_jalan_awal: Number(payload.uang_jalan_awal || 0),
+    async function ensureShiftNormalized(shiftId, fallbackPayload) {
+      const targetId = Number(shiftId);
+      if (Number.isFinite(targetId) && targetId > 0 && db.djo_shifts) {
+        const saved = await db.djo_shifts.get(targetId);
+        if (saved) {
+          await db.djo_shifts.update(targetId, {
+            sales_id: Number(saved.sales_id ?? fallbackPayload.sales_id),
+            status_shift: "aktif",
+            tanggal: saved.tanggal || fallbackPayload.tanggal,
+            kode_djo: saved.kode_djo || fallbackPayload.kode_djo
+          });
+          return targetId;
+        }
+      }
+
+      const newId = await db.djo_shifts.add({
+        sales_id: Number(fallbackPayload.sales_id),
+        tanggal: fallbackPayload.tanggal,
+        kode_djo: fallbackPayload.kode_djo,
+        vehicle_id: fallbackPayload.vehicle_id,
+        asisten_nama: fallbackPayload.asisten_nama || "",
+        km_awal: Number(fallbackPayload.km_awal || 0),
+        uang_jalan_awal: Number(fallbackPayload.uang_jalan_awal || 0),
         status_shift: "aktif",
         opened_at: new Date().toISOString()
       });
 
       if (db.mobile_stocks && Array.isArray(cachedProducts) && cachedProducts.length) {
         const stockRows = cachedProducts.map((p) => ({
-          shift_id: Number(shiftId),
+          shift_id: Number(newId),
           product_id: Number(p.id),
           nama_produk: p.nama_produk || "",
           stok_awal_bungkus: 0,
@@ -981,7 +1008,7 @@
         }));
         await db.mobile_stocks.bulkAdd(stockRows);
       }
-      return shiftId;
+      return newId;
     }
 
     async function refreshSalesDashboard() {
@@ -989,10 +1016,12 @@
       cachedOutlets = db.outlets ? await db.outlets.toArray() : [];
       cachedReasons = db.no_order_reasons ? await db.no_order_reasons.toArray() : [];
 
-      const shifts = db.djo_shifts
-        ? await db.djo_shifts.filter((s) => Number(s.sales_id) === Number(currentUser.id) && s.status_shift === "aktif").toArray()
-        : [];
-      activeShift = shifts[0] || null;
+      const allShifts = db.djo_shifts ? await db.djo_shifts.toArray() : [];
+      const openShifts = allShifts
+        .filter((s) => isShiftOpenRecord(s) && matchesSalesUser(s, currentUser))
+        .sort((a, b) => String(b.opened_at || b.tanggal || "").localeCompare(String(a.opened_at || a.tanggal || "")));
+
+      activeShift = openShifts[0] || null;
       activeReport = null;
 
       if (activeShift && activeShift.id !== undefined && activeShift.id !== null && window.SalesApp && typeof SalesApp.getShiftReport === "function") {
@@ -1010,10 +1039,10 @@
 
       if (activeShift) {
         badgeEl.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800";
-        badgeEl.textContent = `Shift Aktif: ${activeShift.kode_djo}`;
-        metaEl.textContent = `Tanggal ${activeShift.tanggal} • KM Awal ${activeShift.km_awal} • Uang Jalan Awal ${fmtRp(activeShift.uang_jalan_awal)}`;
+        badgeEl.textContent = `Shift Aktif: ${activeShift.kode_djo || "DJO"}`;
+        metaEl.textContent = `Tanggal ${activeShift.tanggal || getDeviceDateISO()} • KM Awal ${activeShift.km_awal || 0} • Uang Jalan Awal ${fmtRp(activeShift.uang_jalan_awal || 0)}`;
 
-        const targetObj = await MasterHelper.getSalesTarget(currentUser.id, activeShift.tanggal);
+        const targetObj = await MasterHelper.getSalesTarget(currentUser.id, activeShift.tanggal || getDeviceDateISO());
         const kpi = activeReport?.kpi || {};
         const keu = activeReport?.keuangan || {};
         if (targetObj) {
@@ -1036,7 +1065,7 @@
       };
       const keu = activeReport?.keuangan || {
         totalOmzet: 0,
-        sisaUangJalan: 0,
+        sisaUangJalan: Number(activeShift?.uang_jalan_awal || 0),
         wajibSetorTunai: 0,
         totalDiskonTransaksi: 0
       };
@@ -1184,23 +1213,28 @@
           uang_jalan_awal: Math.max(0, Number(document.getElementById("sh_uang_jalan").value || 0))
         };
 
+        let createdShiftId = null;
         if (window.SalesApp && typeof SalesApp.openShift === "function") {
           try {
-            await SalesApp.openShift(payload);
+            const res = await SalesApp.openShift(payload);
+            createdShiftId = res?.id ?? res?.shift_id ?? res;
           } catch (innerErr) {
             const msg = String(innerErr?.message || innerErr || "");
-            if (msg.includes("IDBKeyRange") || msg.includes("not a valid key")) {
-              await createShiftFallback(payload);
-            } else {
+            if (!msg.includes("IDBKeyRange") && !msg.includes("not a valid key")) {
               throw innerErr;
             }
           }
-        } else {
-          await createShiftFallback(payload);
         }
 
+        if (!createdShiftId && db.djo_shifts) {
+          const allBefore = await db.djo_shifts.toArray();
+          const latest = allBefore.sort((a, b) => Number(b.id || 0) - Number(a.id || 0))[0];
+          createdShiftId = latest?.id || null;
+        }
+
+        await ensureShiftNormalized(createdShiftId, payload);
         closeModal("modalOpenShift");
-        showNotif("Shift DJO berhasil dibuka.");
+        showNotif(`Shift ${payload.kode_djo} berhasil dibuka.`);
         await refreshSalesDashboard();
       } catch (err) {
         showNotif("Gagal membuka shift: " + (err?.message || err), "error");
