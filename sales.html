@@ -202,7 +202,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Buka Shift DJO Baru</h3>
-          <p class="text-xs text-slate-500">Pilih rute DJO, kendaraan, KM awal, dan uang jalan awal.</p>
+          <p class="text-xs text-slate-500">Pilih rute DJO, kendaraan, asisten, KM awal, dan uang jalan.</p>
         </div>
         <button type="button" onclick="closeModal('modalOpenShift')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
       </div>
@@ -218,19 +218,19 @@
             <select id="sh_kode_djo" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kendaraan</label>
-            <select id="sh_vehicle_id" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kendaraan *</label>
+            <select id="sh_vehicle_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Asisten / Kenek</label>
-            <input id="sh_asisten" placeholder="Nama asisten (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Asisten / Kenek *</label>
+            <input id="sh_asisten" required placeholder="Nama asisten" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">KM Awal *</label>
             <input id="sh_km_awal" type="number" min="0" required value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Uang Jalan Awal (Rp)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tambahan Uang Jalan (Rp)</label>
             <input id="sh_uang_jalan" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
@@ -366,9 +366,17 @@
 
       <form id="formNewOutlet" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Toko *</label>
             <input id="new_out_nama" required placeholder="Contoh: Toko Berkah Jaya" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Pemilik</label>
+            <input id="new_out_pemilik" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Alamat</label>
+            <input id="new_out_alamat" placeholder="Alamat toko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tier Harga</label>
@@ -379,24 +387,20 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Limit Kredit (Rp)</label>
-            <input id="new_out_limit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jadwal Hari</label>
+            <input id="new_out_jadwal" placeholder="Contoh: Senin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS</label>
-            <input id="new_out_lat" type="number" step="any" placeholder="-3.800000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Latitude GPS *</label>
+            <input id="new_out_lat" type="number" step="any" required placeholder="-3.800000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS</label>
-            <input id="new_out_lng" type="number" step="any" placeholder="114.750000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Longitude GPS *</label>
+            <input id="new_out_lng" type="number" step="any" required placeholder="114.750000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-            <input id="new_out_kredit" type="checkbox" class="rounded border-slate-300" />
-            Izinkan Kredit
-          </label>
+        <div class="flex justify-end pt-1">
           <button id="btnAmbilGps" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
             Ambil Lokasi GPS Saat Ini
           </button>
@@ -420,7 +424,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Catat Kunjungan Tidak Beli / Pindah Jadwal</h3>
-          <p class="text-xs text-slate-500">Pilih toko dan alasan kunjungan untuk menghitung validitas EC.</p>
+          <p class="text-xs text-slate-500">Pilih toko dan alasan kunjungan atau pindah jadwal DJO.</p>
         </div>
         <button type="button" onclick="closeModal('modalNoOrder')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
       </div>
@@ -431,13 +435,23 @@
           <select id="no_ord_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Alasan *</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Alasan Tidak Beli *</label>
           <select id="no_ord_reason_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
         </div>
         <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pt-1">
           <input id="no_ord_pindah" type="checkbox" class="rounded border-slate-300" />
-          Tandai sebagai Pindah Jadwal Kunjungan
+          Pindah Jadwal ke DJO / Tanggal Lain
         </label>
+        <div id="pindahJadwalFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">DJO Tujuan</label>
+            <select id="no_ord_djo_tujuan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Tujuan</label>
+            <input id="no_ord_tgl_tujuan" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+        </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Catatan</label>
           <input id="no_ord_catatan" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
@@ -455,13 +469,13 @@
     </div>
   </div>
 
-  <!-- MODAL 5: RETUR BARANG -->
+  <!-- MODAL 5: TUKAR / RETUR BARANG -->
   <div id="modalReturn" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClose(event, 'modalReturn')">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 space-y-4 my-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl p-5 space-y-4 my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Catat Retur Barang Toko</h3>
-          <p class="text-xs text-slate-500">Catat jumlah retur dalam bungkus dan pilih jenis penyelesaian retur.</p>
+          <h3 class="text-base font-bold text-slate-900">Tukar / Retur Barang Toko</h3>
+          <p class="text-xs text-slate-500">Catat barang retur dari toko dan barang pengganti dari stok mobil.</p>
         </div>
         <button type="button" onclick="closeModal('modalReturn')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
       </div>
@@ -473,7 +487,14 @@
             <select id="ret_outlet_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Produk *</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kondisi Barang Retur</label>
+            <select id="ret_kondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="bagus">Bagus (Layak Jual Kembali)</option>
+              <option value="rusak">Rusak / Tidak Layak Jual</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Produk Retur *</label>
             <select id="ret_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
@@ -481,15 +502,23 @@
             <input id="ret_bungkus" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Penyelesaian</label>
-            <select id="ret_jenis" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="ganti_barang">Ganti Barang (Stok Keluar)</option>
-              <option value="potong_tagihan">Potong Tagihan / Piutang</option>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Produk Pengganti *</label>
+            <select id="ret_ganti_product_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Qty Pengganti (Bungkus) *</label>
+            <input id="ret_ganti_bungkus" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Metode Selisih</label>
+            <select id="ret_metode_selisih" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="cash">Cash (Tunai)</option>
+              <option value="transfer">Transfer</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Alasan Retur</label>
-            <input id="ret_alasan" placeholder="Contoh: Kemasan rusak / expired" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Retur</label>
+            <input id="ret_alasan" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
         </div>
 
@@ -498,7 +527,7 @@
             Batal
           </button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
-            Simpan Retur
+            Simpan Tukar / Retur
           </button>
         </div>
       </form>
@@ -511,7 +540,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Catat Pemakaian Uang Jalan & BBM</h3>
-          <p class="text-xs text-slate-500">Catat pengisian BBM atau biaya operasional perjalanan shift ini.</p>
+          <p class="text-xs text-slate-500">Terpakai otomatis dari sisa uang jalan terlebih dahulu.</p>
         </div>
         <button type="button" onclick="closeModal('modalExpense')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
       </div>
@@ -520,7 +549,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
-            <input id="exp_nama" required placeholder="Contoh: BBM / Parkir / Tol" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <select id="exp_category_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp) *</label>
@@ -541,7 +570,7 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Metode Kelebihan Biaya</label>
             <select id="exp_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="kas_sales">Kas Sales / Talangan</option>
+              <option value="cash">Cash (Potong Kas Penjualan)</option>
               <option value="transfer">Transfer</option>
             </select>
           </div>
@@ -584,11 +613,15 @@
           <input id="crd_nominal" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Metode Bayar</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Metode Terima</label>
           <select id="crd_metode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
             <option value="cash">Cash (Tunai)</option>
             <option value="transfer">Transfer</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan</label>
+          <input id="crd_catatan" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -609,7 +642,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Tutup Shift & Setor Tunai</h3>
-          <p class="text-xs text-slate-500">Masukkan KM akhir kendaraan dan catatan setoran sebelum menutup shift.</p>
+          <p class="text-xs text-slate-500">Masukkan KM akhir kendaraan untuk menutup shift dan memperbarui KM armada.</p>
         </div>
         <button type="button" onclick="closeModal('modalCloseShift')" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5 py-0.5 cursor-pointer">&times;</button>
       </div>
@@ -618,10 +651,6 @@
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">KM Akhir Kendaraan *</label>
           <input id="cls_km_akhir" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Tutup Shift</label>
-          <input id="cls_catatan" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -695,6 +724,8 @@
     let cachedProducts = [];
     let cachedOutlets = [];
     let cachedReasons = [];
+    let cachedCategories = [];
+    let cachedDjos = [];
     let cartItems = [];
 
     const fmtRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -724,19 +755,6 @@
     document.querySelectorAll(".stab-btn").forEach((btn) => {
       btn.addEventListener("click", () => activateSalesTab(btn.dataset.stab));
     });
-
-    function isShiftOpenRecord(shift) {
-      if (!shift || shift.closed_at) return false;
-      const st = String(shift.status_shift ?? shift.status ?? "aktif").toLowerCase().trim();
-      return st === "aktif" || st === "open" || st === "active";
-    }
-
-    function matchesSalesUser(shift, user) {
-      if (!shift || !user) return false;
-      const sId = shift.sales_id ?? shift.user_id ?? shift.salesId;
-      if (sId === undefined || sId === null || sId === "") return true;
-      return Number(sId) === Number(user.id) || String(sId) === String(user.id) || String(sId) === String(user.username);
-    }
 
     function requireActiveShift() {
       if (!activeShift) {
@@ -888,10 +906,21 @@
       document.getElementById(id).addEventListener("input", updateCartPreview);
     });
 
+    document.getElementById("no_ord_pindah").addEventListener("change", (e) => {
+      const wrap = document.getElementById("pindahJadwalFields");
+      if (e.target.checked) {
+        wrap.classList.remove("hidden");
+        wrap.classList.add("grid");
+      } else {
+        wrap.classList.add("hidden");
+        wrap.classList.remove("grid");
+      }
+    });
+
     window.openShiftModal = async () => {
       document.getElementById("sh_tanggal").value = getDeviceDateISO();
-      const djos = typeof MasterHelper.getDjos === "function" ? await MasterHelper.getDjos() : [];
-      const activeDjos = djos.filter((d) => d.status_aktif !== "nonaktif");
+      cachedDjos = typeof MasterHelper.getDjos === "function" ? await MasterHelper.getDjos() : [];
+      const activeDjos = cachedDjos.filter((d) => d.status_aktif !== "nonaktif");
       document.getElementById("sh_kode_djo").innerHTML = activeDjos.length
         ? activeDjos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("")
         : `<option value="DJO-01">DJO-01 — Rute Utama</option>`;
@@ -899,14 +928,22 @@
       const vehicles = db.vehicles ? await db.vehicles.toArray() : [];
       const validVehicles = vehicles.filter((v) => v && v.id !== undefined && v.id !== null && Number.isFinite(Number(v.id)));
       document.getElementById("sh_vehicle_id").innerHTML = validVehicles.length
-        ? validVehicles.map((v) => `<option value="${Number(v.id)}">${v.plat_nomor || "ARM"} — ${v.nama_kendaraan || "Kendaraan"}</option>`).join("")
-        : `<option value="">-- Tanpa Armada Terdaftar --</option>`;
+        ? validVehicles.map((v) => `<option value="${Number(v.id)}" data-km="${Number(v.km_terakhir || 0)}">${v.plat_nomor || "ARM"} — ${v.nama_kendaraan || "Kendaraan"}</option>`).join("")
+        : `<option value="">-- Belum ada kendaraan --</option>`;
 
-      document.getElementById("sh_asisten").value = "";
-      document.getElementById("sh_km_awal").value = "0";
+      const firstVeh = validVehicles[0];
+      document.getElementById("sh_km_awal").value = firstVeh ? Number(firstVeh.km_terakhir || 0) : 0;
+      document.getElementById("sh_asisten").value = currentUser?.nama || currentUser?.username || "Asisten";
       document.getElementById("sh_uang_jalan").value = "0";
       openModal("modalOpenShift");
     };
+
+    document.getElementById("sh_vehicle_id").addEventListener("change", (e) => {
+      const opt = e.target.selectedOptions?.[0];
+      if (opt && opt.dataset.km !== undefined) {
+        document.getElementById("sh_km_awal").value = Number(opt.dataset.km || 0);
+      }
+    });
 
     window.openSaleModal = () => {
       if (!requireActiveShift()) return;
@@ -921,7 +958,6 @@
     window.openOutletModal = () => {
       if (!requireActiveShift()) return;
       document.getElementById("formNewOutlet").reset();
-      document.getElementById("new_out_limit").value = "0";
       openModal("modalOutlet");
     };
 
@@ -929,9 +965,15 @@
       if (!requireActiveShift()) return;
       populateOutletSelect(document.getElementById("no_ord_outlet_id"), getOutletOptionsForShift());
       document.getElementById("no_ord_reason_id").innerHTML = cachedReasons.length
-        ? cachedReasons.map((r) => `<option value="${r.id}">${r.label_alasan} (${r.dihitung_kunjungan_valid ? "Valid" : "Non-Valid"})</option>`).join("")
+        ? cachedReasons.map((r) => `<option value="${r.id}">${r.label_alasan} (${r.dihitung_kunjungan_valid !== false ? "Valid" : "Non-Valid"})</option>`).join("")
         : `<option value="">-- Tidak ada alasan --</option>`;
+      document.getElementById("no_ord_djo_tujuan").innerHTML = cachedDjos.length
+        ? cachedDjos.map((d) => `<option value="${d.kode_djo}">${d.kode_djo} — ${d.nama_djo}</option>`).join("")
+        : `<option value="${activeShift.kode_djo}">${activeShift.kode_djo}</option>`;
+      document.getElementById("no_ord_tgl_tujuan").value = getDeviceDateISO();
       document.getElementById("no_ord_pindah").checked = false;
+      document.getElementById("pindahJadwalFields").classList.add("hidden");
+      document.getElementById("pindahJadwalFields").classList.remove("grid");
       document.getElementById("no_ord_catatan").value = "";
       openModal("modalNoOrder");
     };
@@ -940,15 +982,24 @@
       if (!requireActiveShift()) return;
       populateOutletSelect(document.getElementById("ret_outlet_id"), getOutletOptionsForShift());
       populateProductSelect(document.getElementById("ret_product_id"));
+      populateProductSelect(document.getElementById("ret_ganti_product_id"));
+      document.getElementById("ret_kondisi").value = "bagus";
       document.getElementById("ret_bungkus").value = "";
+      document.getElementById("ret_ganti_bungkus").value = "";
       document.getElementById("ret_alasan").value = "";
       openModal("modalReturn");
     };
 
     window.openExpenseModal = () => {
       if (!requireActiveShift()) return;
-      document.getElementById("formExpense").reset();
+      document.getElementById("exp_category_id").innerHTML = cachedCategories.length
+        ? cachedCategories.map((c) => `<option value="${c.id}">${c.nama_biaya}</option>`).join("")
+        : `<option value="">-- Belum ada kategori biaya --</option>`;
+      document.getElementById("exp_nominal").value = "";
+      document.getElementById("exp_km").value = "";
+      document.getElementById("exp_jenis_bbm").value = "";
       document.getElementById("exp_liter_bbm").value = "";
+      document.getElementById("exp_ket").value = "";
       openModal("modalExpense");
     };
 
@@ -959,95 +1010,25 @@
         ? creditOutlets.map((o) => `<option value="${o.id}">${o.nama_toko} (Sisa: ${fmtRp(o.sisa_piutang_aktif)})</option>`).join("")
         : `<option value="">Tidak ada toko berpiutang aktif</option>`;
       document.getElementById("crd_nominal").value = "";
+      document.getElementById("crd_catatan").value = "";
       openModal("modalCreditPay");
     };
 
     window.openCloseShiftModal = () => {
       if (!requireActiveShift()) return;
       document.getElementById("cls_km_akhir").value = activeShift.km_akhir ?? activeShift.km_awal ?? 0;
-      document.getElementById("cls_catatan").value = "";
       openModal("modalCloseShift");
     };
-
-    async function ensureShiftNormalized(shiftId, fallbackPayload) {
-      let targetId = Number(shiftId);
-      const allShifts = db.djo_shifts ? await db.djo_shifts.toArray() : [];
-
-      if (!Number.isFinite(targetId) || targetId <= 0) {
-        const ownShifts = allShifts
-          .filter((s) => matchesSalesUser(s, currentUser || fallbackPayload))
-          .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-        if (ownShifts[0]?.id) {
-          targetId = Number(ownShifts[0].id);
-        }
-      }
-
-      if (Number.isFinite(targetId) && targetId > 0 && db.djo_shifts) {
-        const saved = await db.djo_shifts.get(targetId);
-        if (saved) {
-          await db.djo_shifts.update(targetId, {
-            sales_id: Number(currentUser?.id ?? saved.sales_id ?? fallbackPayload.sales_id),
-            status_shift: "aktif",
-            status: "aktif",
-            closed_at: null,
-            tanggal: saved.tanggal || fallbackPayload.tanggal,
-            kode_djo: saved.kode_djo || fallbackPayload.kode_djo
-          });
-          return targetId;
-        }
-      }
-
-      const newId = await db.djo_shifts.add({
-        sales_id: Number(currentUser?.id ?? fallbackPayload.sales_id),
-        tanggal: fallbackPayload.tanggal,
-        kode_djo: fallbackPayload.kode_djo,
-        vehicle_id: fallbackPayload.vehicle_id,
-        asisten_nama: fallbackPayload.asisten_nama || "",
-        km_awal: Number(fallbackPayload.km_awal || 0),
-        uang_jalan_awal: Number(fallbackPayload.uang_jalan_awal || 0),
-        status_shift: "aktif",
-        status: "aktif",
-        closed_at: null,
-        opened_at: new Date().toISOString()
-      });
-
-      if (db.mobile_stocks && Array.isArray(cachedProducts) && cachedProducts.length) {
-        const stockRows = cachedProducts.map((p) => ({
-          shift_id: Number(newId),
-          product_id: Number(p.id),
-          nama_produk: p.nama_produk || "",
-          stok_awal_bungkus: 0,
-          stok_keluar_bungkus: 0,
-          stok_retur_masuk_bungkus: 0,
-          sisa_bungkus: 0
-        }));
-        await db.mobile_stocks.bulkAdd(stockRows);
-      }
-
-      return newId;
-    }
 
     async function refreshSalesDashboard() {
       cachedProducts = db.products ? await db.products.toArray() : [];
       cachedOutlets = db.outlets ? await db.outlets.toArray() : [];
       cachedReasons = db.no_order_reasons ? await db.no_order_reasons.toArray() : [];
+      cachedCategories = db.expense_categories ? await db.expense_categories.toArray() : [];
+      cachedDjos = typeof MasterHelper.getDjos === "function" ? await MasterHelper.getDjos() : [];
 
-      const allShifts = db.djo_shifts ? await db.djo_shifts.toArray() : [];
-      const openShifts = allShifts
-        .filter((s) => isShiftOpenRecord(s) && matchesSalesUser(s, currentUser))
-        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-
-      activeShift = openShifts[0] || null;
-      activeReport = null;
-
-      if (activeShift && activeShift.id !== undefined && activeShift.id !== null && window.SalesApp && typeof SalesApp.getShiftReport === "function") {
-        try {
-          activeReport = await SalesApp.getShiftReport(Number(activeShift.id));
-        } catch (repErr) {
-          console.warn("Fallback getShiftReport:", repErr);
-          activeReport = null;
-        }
-      }
+      activeShift = await SalesApp.getActiveShift(currentUser.id);
+      activeReport = activeShift ? await SalesApp.getShiftReport(activeShift.id) : null;
 
       const badgeEl = document.getElementById("badgeShiftStatus");
       const metaEl = document.getElementById("shiftMetaText");
@@ -1055,10 +1036,10 @@
 
       if (activeShift) {
         badgeEl.className = "px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800";
-        badgeEl.textContent = `Shift Aktif: ${activeShift.kode_djo || "DJO"}`;
-        metaEl.textContent = `Tanggal ${activeShift.tanggal || getDeviceDateISO()} • KM Awal ${activeShift.km_awal || 0} • Uang Jalan Awal ${fmtRp(activeShift.uang_jalan_awal || 0)}`;
+        badgeEl.textContent = `Shift Aktif: ${activeShift.kode_djo}`;
+        metaEl.textContent = `Tanggal ${activeShift.tanggal} • Asisten: ${activeShift.asisten_nama || "-"} • KM Awal ${activeShift.km_awal} • Uang Jalan Awal ${fmtRp(activeShift.uang_jalan_awal)}`;
 
-        const targetObj = await MasterHelper.getSalesTarget(currentUser.id, activeShift.tanggal || getDeviceDateISO());
+        const targetObj = await MasterHelper.getSalesTarget(currentUser.id, activeShift.tanggal);
         const kpi = activeReport?.kpi || {};
         const keu = activeReport?.keuangan || {};
         if (targetObj) {
@@ -1081,7 +1062,7 @@
       };
       const keu = activeReport?.keuangan || {
         totalOmzet: 0,
-        sisaUangJalan: Number(activeShift?.uang_jalan_awal || 0),
+        sisaUangJalan: Number(activeShift?.sisa_uang_jalan ?? activeShift?.uang_jalan_awal ?? 0),
         wajibSetorTunai: 0,
         totalDiskonTransaksi: 0
       };
@@ -1122,16 +1103,19 @@
           `).join("")
         : `<div class="text-slate-400 py-3 text-center">Belum ada nota penjualan pada shift ini.</div>`;
 
-      const visits = activeReport?.visits || [];
+      const visits = (activeReport?.visits || []).filter((v) => v.status_kunjungan !== "effective_call");
       const returns = activeReport?.returns || [];
       const vrCombined = [
-        ...visits.map((v) => ({
-          judul: `${v.nama_toko || "Toko"} — ${v.status_kunjungan || "Kunjungan"}`,
-          sub: v.alasan_label || v.catatan || "Tercatat"
-        })),
+        ...visits.map((v) => {
+          const out = cachedOutlets.find((o) => Number(o.id) === Number(v.outlet_id));
+          return {
+            judul: `${out?.nama_toko || "Toko #" + v.outlet_id} — ${v.status_kunjungan}`,
+            sub: v.reason_label || v.catatan || (v.djo_tujuan ? `Ke ${v.djo_tujuan}` : "Tercatat")
+          };
+        }),
         ...returns.map((r) => ({
-          judul: `Retur ${r.nama_produk || "Produk"} (${r.qty_bungkus} bks)`,
-          sub: `${r.nama_toko || "Toko"} • ${r.jenis_penyelesaian || "retur"}`
+          judul: `Retur ${r.no_retur} (${r.nama_toko})`,
+          sub: `${r.item_retur?.label_qty || ""} → ${r.item_pengganti?.label_qty || ""} (${r.kondisi_retur})`
         }))
       ];
       document.getElementById("listShiftVisitsReturns").innerHTML = vrCombined.length
@@ -1169,24 +1153,17 @@
           `).join("")
         : `<div class="text-slate-400 py-3 text-center">Tidak ada toko dengan piutang aktif.</div>`;
 
-      const stocks = activeReport?.stocks || [];
+      const stocks = activeReport?.stockSummary || [];
       document.getElementById("tbodyMobileStocks").innerHTML = stocks.length
-        ? stocks.map((st) => {
-            const prod = cachedProducts.find((p) => Number(p.id) === Number(st.product_id));
-            const sisaBks = Number(st.sisa_bungkus ?? st.stok_awal_bungkus ?? 0);
-            const sisaLabel = prod && window.UnitConverter && typeof UnitConverter.formatLabel === "function"
-              ? UnitConverter.formatLabel(sisaBks, prod)
-              : `${sisaBks} bungkus`;
-            return `
-              <tr>
-                <td class="py-2 pr-3 font-semibold">${st.nama_produk || prod?.nama_produk || "Produk #" + st.product_id}</td>
-                <td class="py-2 pr-3">${Number(st.stok_awal_bungkus || 0)}</td>
-                <td class="py-2 pr-3">${Number(st.stok_keluar_bungkus || 0)}</td>
-                <td class="py-2 pr-3">${Number(st.stok_retur_masuk_bungkus || 0)}</td>
-                <td class="py-2 font-bold text-blue-700">${sisaLabel}</td>
-              </tr>
-            `;
-          }).join("")
+        ? stocks.map((st) => `
+            <tr>
+              <td class="py-2 pr-3 font-semibold">${st.product?.sku_kode || ""} ${st.product?.nama_produk || "Produk"}</td>
+              <td class="py-2 pr-3">${Number(st.loadingAwal || 0)}</td>
+              <td class="py-2 pr-3">${Number(st.barangKeluarBungkus || 0)}</td>
+              <td class="py-2 pr-3">${Number(st.returMasuk || 0)}</td>
+              <td class="py-2 font-bold text-blue-700">${st.sisaLabel || `${st.sisaBungkus} bks`}</td>
+            </tr>
+          `).join("")
         : `<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada data stok mobil pada shift aktif.</td></tr>`;
 
       document.getElementById("rekapSummaryCards").innerHTML = `
@@ -1215,42 +1192,22 @@
     document.getElementById("formOpenShift").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        const rawVehicleVal = document.getElementById("sh_vehicle_id").value;
-        const parsedVehicleId = rawVehicleVal !== "" ? Number(rawVehicleVal) : NaN;
-        const safeVehicleId = Number.isFinite(parsedVehicleId) && parsedVehicleId > 0 ? parsedVehicleId : null;
+        const vehId = Number(document.getElementById("sh_vehicle_id").value);
+        const asisten = document.getElementById("sh_asisten").value.trim();
+        const kodeDjo = document.getElementById("sh_kode_djo").value;
 
-        const payload = {
+        await SalesApp.openShift({
           sales_id: Number(currentUser.id),
           tanggal: document.getElementById("sh_tanggal").value || getDeviceDateISO(),
-          kode_djo: document.getElementById("sh_kode_djo").value || "DJO-01",
-          vehicle_id: safeVehicleId,
-          asisten_nama: document.getElementById("sh_asisten").value.trim(),
+          kode_djo: kodeDjo,
+          vehicle_id: vehId,
+          asisten_nama: asisten,
           km_awal: Math.max(0, Number(document.getElementById("sh_km_awal").value || 0)),
-          uang_jalan_awal: Math.max(0, Number(document.getElementById("sh_uang_jalan").value || 0))
-        };
+          uang_jalan: Math.max(0, Number(document.getElementById("sh_uang_jalan").value || 0))
+        });
 
-        let createdShiftId = null;
-        if (window.SalesApp && typeof SalesApp.openShift === "function") {
-          try {
-            const res = await SalesApp.openShift(payload);
-            createdShiftId = res?.id ?? res?.shift_id ?? res;
-          } catch (innerErr) {
-            const msg = String(innerErr?.message || innerErr || "");
-            if (!msg.includes("IDBKeyRange") && !msg.includes("not a valid key")) {
-              throw innerErr;
-            }
-          }
-        }
-
-        if (!createdShiftId && db.djo_shifts) {
-          const allBefore = await db.djo_shifts.toArray();
-          const latest = allBefore.sort((a, b) => Number(b.id || 0) - Number(a.id || 0))[0];
-          createdShiftId = latest?.id || null;
-        }
-
-        await ensureShiftNormalized(createdShiftId, payload);
         closeModal("modalOpenShift");
-        showNotif(`Shift ${payload.kode_djo} berhasil dibuka.`);
+        showNotif(`Shift ${kodeDjo} berhasil dibuka.`);
         await refreshSalesDashboard();
       } catch (err) {
         showNotif("Gagal membuka shift: " + (err?.message || err), "error");
@@ -1269,7 +1226,7 @@
           shift_id: Number(activeShift.id),
           outlet_id: Number(document.getElementById("sale_outlet_id").value),
           sales_id: Number(currentUser.id),
-          vehicle_id: activeShift.vehicle_id ? Number(activeShift.vehicle_id) : null,
+          vehicle_id: Number(activeShift.vehicle_id),
           kode_djo: activeShift.kode_djo,
           tanggal: activeShift.tanggal,
           metode_bayar: document.getElementById("sale_metode").value,
@@ -1292,39 +1249,34 @@
       }
     });
 
-    document.getElementById("btnAmbilGps").addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        showNotif("Perangkat tidak mendukung geolokasi GPS.", "error");
-        return;
+    document.getElementById("btnAmbilGps").addEventListener("click", async () => {
+      try {
+        const pos = await SalesApp.getDevicePosition();
+        document.getElementById("new_out_lat").value = pos.lat;
+        document.getElementById("new_out_lng").value = pos.lng;
+        showNotif(`GPS diambil (${pos.lat}, ${pos.lng}${pos.accuracy ? `, akurasi ±${pos.accuracy}m` : ""}).`);
+      } catch (err) {
+        showNotif(err?.message || "Gagal mengambil GPS.", "error");
       }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          document.getElementById("new_out_lat").value = pos.coords.latitude.toFixed(6);
-          document.getElementById("new_out_lng").value = pos.coords.longitude.toFixed(6);
-          showNotif("Koordinat GPS berhasil diambil.");
-        },
-        (err) => {
-          showNotif("Gagal mengambil GPS: " + err.message, "error");
-        }
-      );
     });
 
     document.getElementById("formNewOutlet").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
         if (!requireActiveShift()) return;
-        await MasterHelper.saveOutlet({
+        const created = await SalesApp.createFieldOutlet({
           nama_toko: document.getElementById("new_out_nama").value.trim(),
-          kode_djo: activeShift.kode_djo || "",
+          nama_pemilik: document.getElementById("new_out_pemilik").value.trim(),
+          alamat: document.getElementById("new_out_alamat").value.trim(),
           tier_harga: document.getElementById("new_out_tier").value,
-          limit_kredit: Number(document.getElementById("new_out_limit").value || 0),
-          lat: document.getElementById("new_out_lat").value || null,
-          lng: document.getElementById("new_out_lng").value || null,
-          izinkan_kredit: document.getElementById("new_out_kredit").checked,
-          status_toko: "aktif"
+          jadwal_hari: document.getElementById("new_out_jadwal").value.trim(),
+          lat: document.getElementById("new_out_lat").value,
+          lng: document.getElementById("new_out_lng").value,
+          sales_id: Number(currentUser.id),
+          kode_djo: activeShift.kode_djo
         });
         closeModal("modalOutlet");
-        showNotif("Toko baru berhasil ditambahkan.");
+        showNotif(`Toko "${created?.nama_toko || ""}" berhasil disimpan.`);
         await refreshSalesDashboard();
         const saleSel = document.getElementById("sale_outlet_id");
         if (saleSel && !document.getElementById("modalSale").classList.contains("hidden")) {
@@ -1341,34 +1293,29 @@
         if (!requireActiveShift()) return;
         const outletId = Number(document.getElementById("no_ord_outlet_id").value);
         const reasonId = Number(document.getElementById("no_ord_reason_id").value);
-        const outlet = cachedOutlets.find((o) => Number(o.id) === outletId);
-        const reason = cachedReasons.find((r) => Number(r.id) === reasonId);
         const isPindah = document.getElementById("no_ord_pindah").checked;
+        const catatan = document.getElementById("no_ord_catatan").value.trim();
 
-        if (window.SalesApp && typeof SalesApp.recordVisit === "function") {
-          await SalesApp.recordVisit({
+        if (isPindah) {
+          await SalesApp.pindahJadwalToko({
+            shift_id: Number(activeShift.id),
+            outlet_id: outletId,
+            sales_id: Number(currentUser.id),
+            tanggal: activeShift.tanggal,
+            djo_asal: activeShift.kode_djo,
+            djo_tujuan: document.getElementById("no_ord_djo_tujuan").value,
+            tanggal_tujuan: document.getElementById("no_ord_tgl_tujuan").value,
+            alasan_pindah: catatan || "Pindah jadwal kunjungan"
+          });
+        } else {
+          await SalesApp.recordNoOrderVisit({
             shift_id: Number(activeShift.id),
             outlet_id: outletId,
             sales_id: Number(currentUser.id),
             kode_djo: activeShift.kode_djo,
             tanggal: activeShift.tanggal,
             reason_id: reasonId,
-            pindah_jadwal: isPindah,
-            catatan: document.getElementById("no_ord_catatan").value.trim()
-          });
-        } else {
-          await db.visits.add({
-            shift_id: Number(activeShift.id),
-            outlet_id: outletId,
-            nama_toko: outlet?.nama_toko || "",
-            sales_id: Number(currentUser.id),
-            kode_djo: activeShift.kode_djo,
-            tanggal: activeShift.tanggal,
-            status_kunjungan: isPindah ? "pindah_jadwal" : "no_order",
-            alasan_label: reason?.label_alasan || "",
-            dihitung_kunjungan_valid: Boolean(reason?.dihitung_kunjungan_valid),
-            catatan: document.getElementById("no_ord_catatan").value.trim(),
-            created_at: new Date().toISOString()
+            catatan
           });
         }
         closeModal("modalNoOrder");
@@ -1383,35 +1330,27 @@
       e.preventDefault();
       try {
         if (!requireActiveShift()) return;
-        if (window.SalesApp && typeof SalesApp.recordReturn === "function") {
-          await SalesApp.recordReturn({
-            shift_id: Number(activeShift.id),
-            outlet_id: Number(document.getElementById("ret_outlet_id").value),
+        await SalesApp.recordReturnExchange({
+          shift_id: Number(activeShift.id),
+          outlet_id: Number(document.getElementById("ret_outlet_id").value),
+          sales_id: Number(currentUser.id),
+          vehicle_id: Number(activeShift.vehicle_id),
+          kode_djo: activeShift.kode_djo,
+          tanggal: activeShift.tanggal,
+          kondisi_retur: document.getElementById("ret_kondisi").value,
+          returItem: {
             product_id: Number(document.getElementById("ret_product_id").value),
-            sales_id: Number(currentUser.id),
-            kode_djo: activeShift.kode_djo,
-            tanggal: activeShift.tanggal,
-            qty_bungkus: Number(document.getElementById("ret_bungkus").value || 0),
-            jenis_penyelesaian: document.getElementById("ret_jenis").value,
-            alasan: document.getElementById("ret_alasan").value.trim()
-          });
-        } else {
-          const outlet = cachedOutlets.find((o) => Number(o.id) === Number(document.getElementById("ret_outlet_id").value));
-          const prod = cachedProducts.find((p) => Number(p.id) === Number(document.getElementById("ret_product_id").value));
-          await db.returns.add({
-            shift_id: Number(activeShift.id),
-            outlet_id: outlet?.id,
-            nama_toko: outlet?.nama_toko || "",
-            product_id: prod?.id,
-            nama_produk: prod?.nama_produk || "",
-            qty_bungkus: Number(document.getElementById("ret_bungkus").value || 0),
-            jenis_penyelesaian: document.getElementById("ret_jenis").value,
-            alasan: document.getElementById("ret_alasan").value.trim(),
-            created_at: new Date().toISOString()
-          });
-        }
+            qtyObj: { bungkus: Number(document.getElementById("ret_bungkus").value || 0) }
+          },
+          gantiItem: {
+            product_id: Number(document.getElementById("ret_ganti_product_id").value),
+            qtyObj: { bungkus: Number(document.getElementById("ret_ganti_bungkus").value || 0) }
+          },
+          metode_selisih: document.getElementById("ret_metode_selisih").value,
+          catatan: document.getElementById("ret_alasan").value.trim()
+        });
         closeModal("modalReturn");
-        showNotif("Retur barang berhasil dicatat.");
+        showNotif("Tukar / retur barang berhasil dicatat.");
         await refreshSalesDashboard();
       } catch (err) {
         showNotif("Gagal mencatat retur: " + (err?.message || err), "error");
@@ -1422,38 +1361,18 @@
       e.preventDefault();
       try {
         if (!requireActiveShift()) return;
-        const nominal = Number(document.getElementById("exp_nominal").value || 0);
-        if (window.SalesApp && typeof SalesApp.recordExpense === "function") {
-          await SalesApp.recordExpense({
-            shift_id: Number(activeShift.id),
-            sales_id: Number(currentUser.id),
-            kode_djo: activeShift.kode_djo,
-            tanggal: activeShift.tanggal,
-            nama_biaya: document.getElementById("exp_nama").value.trim(),
-            nominal,
-            km_pengisian: document.getElementById("exp_km").value ? Number(document.getElementById("exp_km").value) : null,
-            jenis_bbm: document.getElementById("exp_jenis_bbm").value.trim(),
-            liter_bbm: document.getElementById("exp_liter_bbm").value ? Number(document.getElementById("exp_liter_bbm").value) : null,
-            metode_bayar: document.getElementById("exp_metode").value,
-            keterangan: document.getElementById("exp_ket").value.trim()
-          });
-        } else {
-          await db.expense_logs.add({
-            shift_id: Number(activeShift.id),
-            sales_id: Number(currentUser.id),
-            kode_djo: activeShift.kode_djo,
-            tanggal: activeShift.tanggal,
-            nama_biaya: document.getElementById("exp_nama").value.trim(),
-            nominal,
-            dari_uang_jalan: nominal,
-            kelebihan_biaya: 0,
-            km_pengisian: document.getElementById("exp_km").value ? Number(document.getElementById("exp_km").value) : null,
-            jenis_bbm: document.getElementById("exp_jenis_bbm").value.trim(),
-            liter_bbm: document.getElementById("exp_liter_bbm").value ? Number(document.getElementById("exp_liter_bbm").value) : null,
-            metode_bayar: document.getElementById("exp_metode").value,
-            keterangan: document.getElementById("exp_ket").value.trim()
-          });
-        }
+        await SalesApp.addExpense({
+          shift_id: Number(activeShift.id),
+          sales_id: Number(currentUser.id),
+          tanggal: activeShift.tanggal,
+          category_id: Number(document.getElementById("exp_category_id").value),
+          nominal: Number(document.getElementById("exp_nominal").value || 0),
+          km_pengisian: document.getElementById("exp_km").value,
+          jenis_bbm: document.getElementById("exp_jenis_bbm").value,
+          liter_bbm: document.getElementById("exp_liter_bbm").value,
+          metode_bayar: document.getElementById("exp_metode").value,
+          keterangan: document.getElementById("exp_ket").value
+        });
         closeModal("modalExpense");
         showNotif("Pengeluaran uang jalan / BBM tersimpan.");
         await refreshSalesDashboard();
@@ -1466,24 +1385,15 @@
       e.preventDefault();
       try {
         if (!requireActiveShift()) return;
-        const outletId = Number(document.getElementById("crd_outlet_id").value);
-        const nominal = Number(document.getElementById("crd_nominal").value || 0);
-        if (!outletId || nominal <= 0) throw new Error("Pilih toko dan nominal pembayaran yang valid.");
-
-        if (window.SalesApp && typeof SalesApp.payCredit === "function") {
-          await SalesApp.payCredit({
-            shift_id: Number(activeShift.id),
-            outlet_id: outletId,
-            nominal,
-            metode_bayar: document.getElementById("crd_metode").value
-          });
-        } else {
-          const outlet = await db.outlets.get(outletId);
-          if (outlet) {
-            const sisaBaru = Math.max(0, Number(outlet.sisa_piutang_aktif || 0) - nominal);
-            await db.outlets.update(outletId, { sisa_piutang_aktif: sisaBaru });
-          }
-        }
+        await SalesApp.recordDebtPayment({
+          shift_id: Number(activeShift.id),
+          outlet_id: Number(document.getElementById("crd_outlet_id").value),
+          sales_id: Number(currentUser.id),
+          tanggal: activeShift.tanggal,
+          nominal: Number(document.getElementById("crd_nominal").value || 0),
+          metode_terima: document.getElementById("crd_metode").value,
+          catatan: document.getElementById("crd_catatan").value
+        });
         closeModal("modalCreditPay");
         showNotif("Pembayaran piutang berhasil dicatat.");
         await refreshSalesDashboard();
@@ -1497,18 +1407,7 @@
       try {
         if (!requireActiveShift()) return;
         const kmAkhir = Number(document.getElementById("cls_km_akhir").value || 0);
-        const catatan = document.getElementById("cls_catatan").value.trim();
-
-        if (window.SalesApp && typeof SalesApp.closeShift === "function") {
-          await SalesApp.closeShift(Number(activeShift.id), { km_akhir: kmAkhir, catatan });
-        } else {
-          await db.djo_shifts.update(Number(activeShift.id), {
-            km_akhir: kmAkhir,
-            catatan_tutup: catatan,
-            status_shift: "ditutup",
-            closed_at: new Date().toISOString()
-          });
-        }
+        await SalesApp.closeShift(Number(activeShift.id), kmAkhir);
         closeModal("modalCloseShift");
         showNotif("Shift berhasil ditutup.");
         await refreshSalesDashboard();
@@ -1520,12 +1419,12 @@
     async function waitForDependencies(maxWaitMs = 4000) {
       const start = Date.now();
       while (Date.now() - start < maxWaitMs) {
-        if (window.AuthHelper && typeof AuthHelper.requireRole === "function" && window.db) {
+        if (window.AuthHelper && typeof AuthHelper.requireRole === "function" && window.db && window.SalesApp) {
           return true;
         }
         await new Promise((r) => setTimeout(r, 50));
       }
-      return Boolean(window.AuthHelper && window.db);
+      return Boolean(window.AuthHelper && window.db && window.SalesApp);
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -1533,7 +1432,7 @@
       try {
         const ready = await waitForDependencies();
         if (!ready) {
-          throw new Error("Modul autentikasi atau database belum termuat.");
+          throw new Error("Modul autentikasi, database, atau SalesApp belum termuat.");
         }
 
         const user = await AuthHelper.requireRole("sales");
