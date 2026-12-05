@@ -970,13 +970,26 @@
     };
 
     async function ensureShiftNormalized(shiftId, fallbackPayload) {
-      const targetId = Number(shiftId);
+      let targetId = Number(shiftId);
+      const allShifts = db.djo_shifts ? await db.djo_shifts.toArray() : [];
+
+      if (!Number.isFinite(targetId) || targetId <= 0) {
+        const ownShifts = allShifts
+          .filter((s) => matchesSalesUser(s, currentUser || fallbackPayload))
+          .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+        if (ownShifts[0]?.id) {
+          targetId = Number(ownShifts[0].id);
+        }
+      }
+
       if (Number.isFinite(targetId) && targetId > 0 && db.djo_shifts) {
         const saved = await db.djo_shifts.get(targetId);
         if (saved) {
           await db.djo_shifts.update(targetId, {
-            sales_id: Number(saved.sales_id ?? fallbackPayload.sales_id),
+            sales_id: Number(currentUser?.id ?? saved.sales_id ?? fallbackPayload.sales_id),
             status_shift: "aktif",
+            status: "aktif",
+            closed_at: null,
             tanggal: saved.tanggal || fallbackPayload.tanggal,
             kode_djo: saved.kode_djo || fallbackPayload.kode_djo
           });
@@ -985,7 +998,7 @@
       }
 
       const newId = await db.djo_shifts.add({
-        sales_id: Number(fallbackPayload.sales_id),
+        sales_id: Number(currentUser?.id ?? fallbackPayload.sales_id),
         tanggal: fallbackPayload.tanggal,
         kode_djo: fallbackPayload.kode_djo,
         vehicle_id: fallbackPayload.vehicle_id,
@@ -993,6 +1006,8 @@
         km_awal: Number(fallbackPayload.km_awal || 0),
         uang_jalan_awal: Number(fallbackPayload.uang_jalan_awal || 0),
         status_shift: "aktif",
+        status: "aktif",
+        closed_at: null,
         opened_at: new Date().toISOString()
       });
 
@@ -1008,6 +1023,7 @@
         }));
         await db.mobile_stocks.bulkAdd(stockRows);
       }
+
       return newId;
     }
 
@@ -1019,7 +1035,7 @@
       const allShifts = db.djo_shifts ? await db.djo_shifts.toArray() : [];
       const openShifts = allShifts
         .filter((s) => isShiftOpenRecord(s) && matchesSalesUser(s, currentUser))
-        .sort((a, b) => String(b.opened_at || b.tanggal || "").localeCompare(String(a.opened_at || a.tanggal || "")));
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
 
       activeShift = openShifts[0] || null;
       activeReport = null;
